@@ -357,6 +357,7 @@ footer{max-width:1280px;margin:0 auto 24px;padding:0 12px;text-align:center;font
 
 <script>
 const CURRENT_YEAR=2026, TARGET_PEOPLE=2;
+const NUM_RX='(\\d{1,3}(?:[\\s.]\\d{3})+|\\d{4,8})';
 const TKR_IDS=['askingPrice','taxValue','existingPantbrev','currSale','currLoan','existingSavings','futureSavings','desiredLoan','startFees'];
 const PERSONAL_IDS=['currSale','currLoan','existingSavings','futureSavings','desiredLoan','startFees','interestRate','borrowers','netIncome','monthlyMaint'];
 const HOUSE_FIELD_IDS=['houseName','askingPrice','buildYear','boarea','biarea','taxValue','existingPantbrev','annualOperating','prospectPeople','extraAnnualOp','heatingType','energyClass','hasPool','poolHeatingInDrift','poolOpMonthly','poolMaintMonthly','adjustDriftTo2','houseRating','userNotes'];
@@ -486,30 +487,38 @@ function addLoan(d){setTkr('desiredLoan',Math.max(0,tkrVal('desiredLoan')+d),tru
 function setMaxLoan90(){const c=getTotalCapital();if(c<=0){showToast('Fyll i ert egna kapital först!');return;}setTkr('desiredLoan',Math.round(c*9),true);savePersonalFinances();updateAll();}
 function setRate(r){document.getElementById('interestRate').value=r.toFixed(2);savePersonalFinances();updateAll();}
 
-// Hämta webbsida direkt via Jina Reader (CORS-vänlig, inget konto/nyckel behövs)
 async function fetchProspectUrl(){
   let u=val('prospectUrl').trim();
   if(!u){showToast('Klistra in en webblänk först!');return;}
   if(!/^https?:\/\//i.test(u))u='https://'+u;
   const btn=document.getElementById('fetchUrlBtn'),st=document.getElementById('pdfStatusText'),fb=document.getElementById('parseFeedback');
   btn.disabled=true;btn.textContent='⏳ Hämtar...';
-  st.textContent='Läser in webbsidan...';
+  st.textContent='Laddar webbsidan (kan ta 5–10 sek)...';
+  let res=null,md='';
   try{
-    const res=await fetch('https://r.jina.ai/'+u,{headers:{'Accept':'text/plain'}});
-    const md=await res.text();
-    const cleaned=md.replace(/^Title:.*$/gm,'').replace(/^URL Source:.*$/gm,'').replace(/^Published Time:.*$/gm,'').replace(/^Warning:.*$/gm,'').replace(/^Markdown Content:\s*/gm,'').trim();
-    const blocked=/just a moment|cloudflare|access denied|403 forbidden|enable javascript and cookies/i.test(cleaned.slice(0,500));
-    if(!res.ok||cleaned.length<120||blocked){
-      fb.innerHTML=`<div class="alert alert-warn">⚠️ <strong>Sajten blockerade automatisk hämtning</strong> (vanligt på t.ex. Hemnet/Booli).<br>Gör så här i stället: tryck <strong>Skriv ut → Spara som PDF</strong> på mäklarsidan och ladda upp PDF:en här, eller kopiera texten bit för bit med <strong>➕ Komplettera detta hus</strong>!</div>`;
-      st.textContent='Kunde inte hämta länken automatiskt.';
-    }else{
-      document.getElementById('prospectText').value=cleaned;
-      st.innerHTML=`<span style="color:var(--ok-text)">✅ Hämtade text från länken!</span>`;
-      parseProspectText(false);
+    res=await fetch('https://r.jina.ai/'+u,{headers:{'Accept':'text/plain','X-Engine':'browser','X-Timeout':'15'}});
+    md=await res.text();
+  }catch{
+    try{res=await fetch('https://r.jina.ai/'+u,{headers:{'Accept':'text/plain'}});md=await res.text();}
+    catch(err){
+      fb.innerHTML=`<div class="alert alert-warn">⚠️ Kunde inte nå länken (${err.message}). Prova "Skriv ut → Spara som PDF" på mäklarsidan eller klistra in texten nedan.</div>`;
+      st.textContent='Nätverksfel vid hämtning.';btn.disabled=false;btn.textContent='🌐 Hämta länk';return;
     }
-  }catch(err){
-    fb.innerHTML=`<div class="alert alert-warn">⚠️ Kunde inte nå länken (${err.message}). Prova "Spara som PDF" eller klistra in texten nedan.</div>`;
-    st.textContent='Nätverksfel vid hämtning.';
+  }
+  const cleaned=md.replace(/^Title:.*$/gm,'').replace(/^URL Source:.*$/gm,'').replace(/^Published Time:.*$/gm,'').replace(/^Warning:.*$/gm,'').replace(/^Markdown Content:\s*/gm,'').trim();
+  const blocked=/just a moment|cloudflare|access denied|403 forbidden|enable javascript and cookies/i.test(cleaned.slice(0,500));
+  const looksLikeOnlyLegalFooter=/^allmän information/i.test(cleaned)&&!/utgångspris|boarea|\d[\d\s]{4,}\s*kr/i.test(cleaned);
+
+  if(!res.ok||cleaned.length<120||blocked||looksLikeOnlyLegalFooter){
+    const slugMatch=u.match(/\/([a-z0-9-]+-\d+[a-z]?)(?:\/|$|\?)/i);
+    const slugGuess=slugMatch?slugMatch[1].replace(/-/g,' '):'';
+    const boneoBtn=slugGuess?`<button class="btn btn-sm btn-outline" style="margin-top:6px;" onclick="window.open('https://www.google.com/search?q='+encodeURIComponent('${slugGuess} site:boneo.se OR site:booli.se'),'_blank')">🔍 Leta upp "${slugGuess}" på Boneo/Booli</button>`:'';
+    fb.innerHTML=`<div class="alert alert-warn">⚠️ <strong>Mäklarsidan laddade bara sidans allmänna text</strong> (själva bostadsdatan döljs bakom sidans JavaScript/skydd).<br>Gör så här på 10 sekunder: öppna annonsen → tryck <strong>Skriv ut / Ctrl+P → Spara som PDF</strong> och ladda upp PDF:en här, eller kopiera texten från sidan/Boneo och klistra in nedan!<br>${boneoBtn}</div>`;
+    st.textContent='Kunde inte läsa ut bostadsfakta från denna länk.';
+  }else{
+    document.getElementById('prospectText').value=cleaned;
+    st.innerHTML=`<span style="color:var(--ok-text)">✅ Hämtade text från länken!</span>`;
+    parseProspectText(false);
   }
   btn.disabled=false;btn.textContent='🌐 Hämta länk';
 }
@@ -561,7 +570,6 @@ function parseProspectText(mergeMode=false){
   const raw=val('prospectText');if(!raw.trim()){showToast('Klistra in text, hämta länk eller ladda in en PDF först!');return;}
   if(!mergeMode)clearHouseOnly(true);
 
-  // Rensa bort Markdown-tecken (*, |, #, länkar) så både kopierad text & webblänkar tolkas lika bra
   const fullText=raw.replace(/\u00a0/g,' ')
     .replace(/!\[[^\]]*\]\([^)]*\)/g,' ')
     .replace(/\[([^\]]+)\]\([^)]*\)/g,'$1')
@@ -571,18 +579,20 @@ function parseProspectText(mergeMode=false){
   const text=boilerIdx>250?fullText.slice(0,boilerIdx):fullText;
   const lower=text.toLowerCase(),ext=[];
 
+  // Adress (prioriterar "Adress ..." på egen rad, filtrerar bort rubriker/skräp)
   if(!mergeMode||!val('houseName').trim()){
-    const addrExplicit=text.match(/(?:gatuadress|adress)\s*[:\n]+\s*([^\n]{4,60})/i);
-    let foundAddr=addrExplicit?addrExplicit[1].trim():'';
+    const junkLine=/(allmän information|undersökningsplikt|utgångspunkt|fastighetsmäklare|cookie|integritet|hoppa till|logga in|välkommen|fakta om bostaden|objektsbeskrivning|:\s*$)/i;
+    const addrExplicit=text.match(/^(?:gatuadress|adress)\s*[:\s]+\s*([^\n]{5,65})/im);
+    let foundAddr=(addrExplicit&&!junkLine.test(addrExplicit[1]))?addrExplicit[1].trim():'';
     if(!foundAddr){
-      const lines=text.split(/\n+/).map(l=>l.trim()).filter(l=>l.length>=4&&l.length<=65&&!/^=+$|^-+$/.test(l));
+      const lines=text.split(/\n+/).map(l=>l.trim()).filter(l=>l.length>=4&&l.length<=65&&!/^=+$|^-+$/.test(l)&&!junkLine.test(l));
       const streetRx=/[A-ZÅÄÖ][a-zåäö\-]+(?:vägen|gatan|stigen|gränd|backen|allén|torget|platsen|kullen|strand|gata|väg)\s+\d+[A-Za-z]?/i;
-      foundAddr=lines.find(l=>streetRx.test(l))||lines.find(l=>/\d/.test(l)&&!/pris|kr|rum|kvm|m²|besikt|energi|drift|pantbrev|taxer|19\d\d|20\d\d/i.test(l))||lines[0]||'';
+      foundAddr=lines.find(l=>streetRx.test(l))||lines.find(l=>/\d/.test(l)&&!/pris|kr|rum|kvm|m²|besikt|energi|drift|pantbrev|taxer|19\d\d|20\d\d/i.test(l))||'';
     }
     if(foundAddr){document.getElementById('houseName').value=foundAddr.slice(0,60);ext.push('Adress: '+foundAddr.slice(0,32));}
   }
 
-  let pm=text.match(/(?:utgångspris|begärt pris|accepterat pris|pris)[\s:]*([\d\s.,]+\s*(?:mkr|milj(?:oner)?|kr|:-)?)/i)||text.match(/\b(\d[\d\s.]{5,9})\s*(?:kr|:-)/i);
+  let pm=text.match(new RegExp('(?:utgångspris|begärt pris|accepterat pris|pris)[\\s:]*('+NUM_RX+'(?:[.,]\\d+)?\\s*(?:mkr|milj(?:oner)?|kr|:-)?)','i'))||text.match(new RegExp('\\b('+NUM_RX+')\\s*(?:kr|:-)','i'));
   let askingFound=tkrVal('askingPrice');
   if(pm){const p=parseSwedishNumber(pm[1]);if(p>=400000&&p<=40000000&&(!mergeMode||tkrVal('askingPrice')===0)){askingFound=p;setTkr('askingPrice',p);syncLoanFromAsking();ext.push('Pris: '+fmtTkr(p));}}
 
@@ -597,40 +607,46 @@ function parseProspectText(mergeMode=false){
   const bym=text.match(/(?:byggår|byggnadsår|uppfört|byggt)[\s:]*(1[89]\d{2}|20[0-2]\d)/i);
   if(bym&&(!mergeMode||num('buildYear')===0)){document.getElementById('buildYear').value=bym[1];ext.push('Byggår: '+bym[1]);}
 
-  const tm=text.match(/(?:totalt\s+)?taxeringsvärde[\s:]*([\d\s.]+)\s*(?:kr|:-)?/i);
+  // Taxeringsvärde (klarar även "Taxeringsvärde Totalt 9 517 000 kr")
+  const tm=text.match(new RegExp('(?:totalt\\s+)?taxeringsvärde(?:\\s+totalt)?[\\s:]*'+NUM_RX,'i'));
   if(tm){const tv=parseSwedishNumber(tm[1]);if(tv>100000){setTkr('taxValue',tv);ext.push('Taxeringsvärde: '+fmtTkr(tv));}}
 
   const pbs=text.search(/\b(pantbrev|inteckningar)\b/i);
   if(pbs>=0){
-    let pbc=text.slice(pbs,pbs+200);const pbe=pbc.slice(12).search(/\b(drifts?kostnad|taxeringsvärde|energideklaration|utgångspris|byggnadsår)\b/i);
+    let pbc=text.slice(pbs,pbs+200);const pbe=pbc.slice(12).search(/\b(drifts?kostnad|taxering|energideklaration|utgångspris|byggnadsår)\b/i);
     if(pbe>0)pbc=pbc.slice(0,pbe+12);
-    const pbk=pbc.match(/([\d\s.]{5,14})\s*(?:kr|:-)/i),pbn=pbc.match(/(?:sammanlagt|totalt|om|på|uppgår till|:)\s*([\d\s.]{6,14})/i);
+    const pbk=pbc.match(new RegExp(NUM_RX+'\\s*(?:kr|:-)','i')),pbn=pbc.match(new RegExp('(?:sammanlagt|totalt|om|på|uppgår till|:)\\s*'+NUM_RX,'i'));
     const pb=parseSwedishNumber(pbk?pbk[1]:(pbn?pbn[1]:''));
     if(pb>=10000){setTkr('existingPantbrev',pb);ext.push('Pantbrev: '+fmtTkr(pb));}
   }
 
-  const ds=text.search(/drifts?kostnad(?:er|en)?/i),dc=ds>=0?text.slice(ds,ds+750):text;
-  const ns=dc.slice(25).search(/\b(energideklaration|taxeringsvärde|pantbrev|inteckningar|byggnadssätt|uteplats)\b/i);
-  const db=ns>0?dc.slice(0,ns+25):dc;
-  const ppm=db.match(/(?:personer i hushållet|antal personer|boende i hushållet)[\s:]*(\d{1,2})\b/i);
-  if(ppm){document.getElementById('prospectPeople').value=ppm[1];ext.push('Drift: '+ppm[1]+' pers');}
+  // Driftkostnad & antal personer (klarar både "4 personer i hushållet", "Summa årskostnad 50 000" och flerkolumns-PDF!)
+  const ds=text.search(/drifts?kostnad(?:er|en)?/i),dBlock=ds>=0?text.slice(ds,ds+1800):text;
+  const ppm=text.match(/(?:(\d{1,2})\s+personer\s+i\s+hushållet|(?:personer\s+i\s+hushållet|antal\s+personer|boende\s+i\s+hushållet)[\s:]*(\d{1,2}))\b/i);
+  if(ppm){const ppVal=ppm[1]||ppm[2];document.getElementById('prospectPeople').value=ppVal;ext.push('Drift: '+ppVal+' pers');}
 
-  const hm=db.match(/(?:uppvärmning|värme|el(?:kostnad)?|hushållsel)[\s:]*([\d\s.]{3,9})\s*(?:kr|:-)/i);
-  const vam=db.match(/(?:vatten\s*\/\s*avlopp|vatten\s+och\s+avlopp|va)[\s:]*([\d\s.]{3,9})\s*(?:kr|:-)/i);
-  const wm=db.match(/(?:renhållning|sophämtning|sopor)[\s:]*([\d\s.]{3,8})\s*(?:kr|:-)/i);
-  const sm2=db.match(/(?:sotning)[\s:]*([\d\s.]{2,6})\s*(?:kr|:-)/i);
-  const im=db.match(/(?:försäkring|villaförsäkring)[\s:]*([\d\s.]{3,8})\s*(?:kr|:-)/i);
-  const sm=db.match(/(?:summa(?:\s+drifts?kostnad)?|totalt?)[\s:]*([\d\s.]{4,10})\s*(?:kr|:-)?/i);
-  const ddm=text.match(/drifts?kostnad(?:er|en)?(?:\s*\(per år\))?(?:\s+är)?(?:\s+ca\.?)?[\s:]*([\d\s.]{4,10})\s*(?:kr|:-)?\s*(\/\s*mån|per månad|mån|\/\s*år|per år|år)?/i);
+  const hm=dBlock.match(new RegExp('(?:uppvärmning|värme)[\\s:]*'+NUM_RX,'i'));
+  const elm=dBlock.match(new RegExp('(?:hushållsel|\\bel(?:kostnad)?)[\\s:]*'+NUM_RX,'i'));
+  const vam=dBlock.match(new RegExp('(?:vatten\\s*\\/\\s*avlopp|vatten\\s+och\\s+avlopp|\\bva\\b)[\\s:]*'+NUM_RX,'i'));
+  const wm=dBlock.match(new RegExp('(?:renhållning|sophämtning|sopor)[\\s:]*'+NUM_RX,'i'));
+  const sm2=dBlock.match(new RegExp('sotning[\\s:]*'+NUM_RX,'i'));
+  const im=dBlock.match(new RegExp('(?:villaförsäkring|försäkring)[\\s:]*'+NUM_RX,'i'));
 
-  const ph=hm?parseSwedishNumber(hm[1]):0,pv=vam?parseSwedishNumber(vam[1]):0,pw=wm?parseSwedishNumber(wm[1]):0,psot=sm2?parseSwedishNumber(sm2[1]):0,pi=im?parseSwedishNumber(im[1]):0;
+  const sumYearM=text.match(new RegExp('summa\\s+(?:årskostnad|drifts?kostnad|drift)[\\s:]*'+NUM_RX,'i'));
+  const sumBlockM=dBlock.match(new RegExp('(?:summa(?:\s+drifts?kostnad)?|totalt?)[\\s:]*'+NUM_RX,'i'));
+  const ddm=text.match(new RegExp('drifts?kostnad(?:er|en)?(?:\\s*\\(per år\\))?(?:\\s+är)?(?:\\s+ca\\.?)?[\\s:]*'+NUM_RX+'\\s*(?:kr|:-)?\\s*(\\/\\s*mån|per månad|mån|\\/\\s*år|per år|år)?','i'));
+
+  const ph=(hm?parseSwedishNumber(hm[1]):0)+(elm?parseSwedishNumber(elm[1]):0);
+  const pv=vam?parseSwedishNumber(vam[1]):0,pw=wm?parseSwedishNumber(wm[1]):0,psot=sm2?parseSwedishNumber(sm2[1]):0,pi=im?parseSwedishNumber(im[1]):0;
   let ad=0;
-  if(sm)ad=parseSwedishNumber(sm[1]);
+  if(sumYearM)ad=parseSwedishNumber(sumYearM[1]);
+  else if(ph+pv+pw+psot+pi>=8000)ad=ph+pv+pw+psot+pi;
+  else if(sumBlockM)ad=parseSwedishNumber(sumBlockM[1]);
   else if(ddm){ad=parseSwedishNumber(ddm[1]);const u=(ddm[2]||'').toLowerCase();if(/mån/.test(u)||(ad>0&&ad<12000&&!/år/.test(u)))ad*=12;}
-  else if(ph+pv+pw+psot+pi>0)ad=ph+pv+pw+psot+pi;
+
   if(ad>0){
     document.getElementById('annualOperating').value=ad;
-    state.driftParts={heat:ph,va:pv,fixed:pw+psot+pi,missingInsurance:(ph>0||pv>0||pw>0)&&pi===0,evExcluded:/inte\s+laddning\s+av\s+elbil|exkl.*elbil/i.test(db)};
+    state.driftParts={heat:ph,va:pv,fixed:pw+psot+pi,missingInsurance:(ph>0||pv>0||pw>0)&&pi===0,evExcluded:/inte\s+laddning\s+av\s+elbil|exkl.*elbil/i.test(dBlock)};
     ext.push('Drift: '+fmt(ad)+'/år');
   }
 
@@ -646,7 +662,7 @@ function parseProspectText(mergeMode=false){
   else if(/pellets|olje|vedpanna/.test(lower))heat='pellets_olja';
   if(heat!=='okand'){document.getElementById('heatingType').value=heat;ext.push('Uppvärmning');}
 
-  if(/\b(pool|pooltak|poolliner|poolvärmepump|swimmingpool)\b/i.test(lower)&&!/gemensam pool|poolområde i förening/i.test(lower)){
+  if(/\b(pool|pooltak|poolliner|poolvärmepump|swimmingpool|poolbygge)\b/i.test(lower)&&!/gemensam pool|poolområde i förening/i.test(lower)){
     document.getElementById('hasPool').checked=true;
     const phi=/(?:ingår|inkludera).{0,60}(?:uppvärmning av pool|poolvärme|pool)/i.test(text);
     if(phi){document.getElementById('poolHeatingInDrift').checked=true;document.getElementById('poolOpMonthly').value=250;}
@@ -662,7 +678,7 @@ function parseProspectText(mergeMode=false){
     const isHistContext=histChunkIdx>=0||/\b(såld|slutpris|lagfart)\b/i.test(line);
     if(!isHistContext)return;
     const ym=line.match(/\b(19[7-9]\d|20[0-2]\d)\b/);
-    const pm2=line.match(/(\d[\d\s.]{4,10})\s*(?:kr|:-)/i);
+    const pm2=line.match(new RegExp(NUM_RX+'\\s*(?:kr|:-)','i'));
     if(ym&&pm2){
       const yy=Number(ym[1]),pp2=parseSwedishNumber(pm2[1]);
       if(pp2>=200000&&pp2!==askingFound&&!phFound.some(x=>x.y===yy&&x.p===pp2)){phFound.push({y:yy,p:pp2});newPhCount++;}
@@ -671,7 +687,7 @@ function parseProspectText(mergeMode=false){
   if(newPhCount){phFound.sort((a,b)=>a.y-b.y);state.priceHistory=phFound;ext.push(newPhCount+' tidigare försäljning(ar)');}
 
   const fy=mergeMode?{...state.foundYears}:{};
-  const km={tak:/\b(tak|takbyte|takpannor|plåttak|takpapp|tegeltak|yttertak)\b/i,dranering:/\b(dräner|isodrän|platon|fuktspärr|källarvägg)\b/i,varme:/\b(värmepump|bergvärme|luft[\s/-]*vatten|panna|värmesystem|radiator)\b/i,badrum:/\b(badrum|våtrum|duschrum|wc)\b/i,fonster:/\b(fönster|3-glas|treglas)\b/i,stammar:/\b(stammar|stambyte|avlopp|vattenledning|relining|rör)\b/i,el:/\b(elcentral|jordfelsbrytare|omdragen el|ny el|elinstallation)\b/i,fasad:/\b(fasad|ommålad|målad|puts|träpanel)\b/i,kok:/\b(kök|köksrenovering)\b/i,pool:/\b(pool|liner|poolduk|poolvärme)\b/i};
+  const km={tak:/\b(tak|takbyte|takpannor|plåttak|takpapp|tegeltak|yttertak)\b/i,dranering:/\b(dräner|isodrän|platon|fuktspärr|källarvägg)\b/i,varme:/\b(värmepump|bergvärme|luft[\s/-]*vatten|panna|värmesystem|radiator)\b/i,badrum:/\b(badrum|våtrum|duschrum|wc)\b/i,fonster:/\b(fönster|3-glas|treglas)\b/i,stammar:/\b(stammar|stambyte|avlopp|vattenledning|relining|rör)\b/i,el:/\b(elcentral|jordfelsbrytare|omdragen el|ny el|elinstallation)\b/i,fasad:/\b(fasad|ommålad|målad|puts|träpanel)\b/i,kok:/\b(kök|köksrenovering)\b/i,pool:/\b(pool|poolbygge|liner|poolduk|poolvärme)\b/i};
   let fyAdded=0;
   text.split(/[\n.!?]+/).forEach(s=>{const yrs=s.match(/\b(19[5-9]\d|20[0-2]\d)\b/g);if(!yrs)return;const lat=Math.max(...yrs.map(Number));Object.entries(km).forEach(([k,rx])=>{if(rx.test(s)&&(!fy[k]||lat>fy[k])){fy[k]=lat;fyAdded++;}});});
   state.foundYears=fy;if(fyAdded)ext.push(fyAdded+' renoveringsårtal');
@@ -688,7 +704,7 @@ function parseProspectText(mergeMode=false){
   if(/enskilt vatten|enskilt avlopp|trekammarbrunn|slamavskiljare|minireningsverk/.test(lower))addFlag('enskilt_va');
   if(/servitut|gemensamhetsanläggning|samfällighet/.test(lower))addFlag('servitut');
   if(/krypgrund|torpargrund/.test(lower))addFlag('krypgrund');
-  if(/platta på mark|grund:\s*betongplatta/.test(lower))addFlag('platta');
+  if(/platta på mark|grund(?:läggning)?[\s:]*betongplatta/.test(lower))addFlag('platta');
   if(/blåbetong|radon/.test(lower))addFlag('radon');
   if(/enstegstätad/.test(lower))addFlag('puts');
   if(/solceller/.test(lower))addFlag('solceller');
@@ -696,8 +712,10 @@ function parseProspectText(mergeMode=false){
   state.prospectFlags=flags;
 
   initRenoItems(num('buildYear'),fy,mergeMode);
-  document.getElementById('parseFeedback').innerHTML=`<div class="alert alert-ok"><strong>${mergeMode?'➕ Kompletterade huset med:':'Klart! Jag hittade:'}</strong><br>${ext.length?ext.map(e=>'✅ '+e).join(' • '):'Hittade inga nya siffror i den här textbiten.'}</div>`;
-  updateAll();showToast(mergeMode?'Huset kompletterades!':'Prospektet analyserades!');
+  document.getElementById('parseFeedback').innerHTML=ext.length
+    ?`<div class="alert alert-ok"><strong>${mergeMode?'➕ Kompletterade huset med:':'Klart! Jag hittade:'}</strong><br>${ext.map(e=>'✅ '+e).join(' • ')}</div>`
+    :`<div class="alert alert-warn">⚠️ Hittade inga bostadssiffror (pris, boarea, byggår eller drift) i texten ovan. Kontrollera att rätt text kom med eller fyll i manuellt till höger!</div>`;
+  updateAll();showToast(ext.length?(mergeMode?'Huset kompletterades!':'Prospektet analyserades!'):'Inga siffror hittades i texten.');
 }
 
 function updateAll(){
