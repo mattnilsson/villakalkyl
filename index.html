@@ -131,7 +131,7 @@ footer{max-width:1280px;margin:0 auto 24px;padding:0 12px;text-align:center;font
     <div class="grid-2">
       <div class="card">
         <h2>📄 Hämta från webblänk, PDF eller klistra in text</h2>
-        <p class="card-desc">Klistra in mäklarens/annonsens länk, välj PDF (tips: <em>Skriv ut → Spara som PDF</em> på mäklarsidan!), eller klistra in text i flera omgångar.</p>
+        <p class="card-desc">Klistra in annonslänk (t.ex. Booli/Boneo eller öppen mäklarsida), välj PDF (tips: <em>Skriv ut → Spara som PDF</em>), eller klistra in text i flera omgångar.</p>
 
         <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
           <input type="url" id="prospectUrl" placeholder="Klistra in webblänk till annons/mäklarsida (https://...)" style="flex:1;min-width:200px;padding:7px 9px;border:1px solid #b6c4d4;border-radius:7px;font-size:0.88rem;" onkeydown="if(event.key==='Enter')fetchProspectUrl()" />
@@ -507,14 +507,15 @@ async function fetchProspectUrl(){
   }
   const cleaned=md.replace(/^Title:.*$/gm,'').replace(/^URL Source:.*$/gm,'').replace(/^Published Time:.*$/gm,'').replace(/^Warning:.*$/gm,'').replace(/^Markdown Content:\s*/gm,'').trim();
   const blocked=/just a moment|cloudflare|access denied|403 forbidden|enable javascript and cookies/i.test(cleaned.slice(0,500));
-  const looksLikeOnlyLegalFooter=/^allmän information/i.test(cleaned)&&!/utgångspris|boarea|\d[\d\s]{4,}\s*kr/i.test(cleaned);
+  const hasRealFact=/(?:utgångspris|boarea|boyta|\b\d{2,3}\s*(?:kvm|m²)\b|\b[1-9]\d{5,7}\s*kr)/i.test(cleaned);
 
-  if(!res.ok||cleaned.length<120||blocked||looksLikeOnlyLegalFooter){
-    const slugMatch=u.match(/\/([a-z0-9-]+-\d+[a-z]?)(?:\/|$|\?)/i);
-    const slugGuess=slugMatch?slugMatch[1].replace(/-/g,' '):'';
-    const boneoBtn=slugGuess?`<button class="btn btn-sm btn-outline" style="margin-top:6px;" onclick="window.open('https://www.google.com/search?q='+encodeURIComponent('${slugGuess} site:boneo.se OR site:booli.se'),'_blank')">🔍 Leta upp "${slugGuess}" på Boneo/Booli</button>`:'';
-    fb.innerHTML=`<div class="alert alert-warn">⚠️ <strong>Mäklarsidan laddade bara sidans allmänna text</strong> (själva bostadsdatan döljs bakom sidans JavaScript/skydd).<br>Gör så här på 10 sekunder: öppna annonsen → tryck <strong>Skriv ut / Ctrl+P → Spara som PDF</strong> och ladda upp PDF:en här, eller kopiera texten från sidan/Boneo och klistra in nedan!<br>${boneoBtn}</div>`;
-    st.textContent='Kunde inte läsa ut bostadsfakta från denna länk.';
+  if(!res.ok||cleaned.length<120||blocked||!hasRealFact){
+    const objM=u.match(/\/obj\/([^\/]+)\/([a-z0-9-]+-\d+[a-z]?)/i);
+    const slugMatch=objM?null:u.match(/\/([a-z0-9-]+-\d+[a-z]?)(?:\/|$|\?)/i);
+    const guess=objM?(objM[2].replace(/-/g,' ')+' '+objM[1].replace(/-/g,' ')):(slugMatch?slugMatch[1].replace(/-/g,' '):'');
+    const searchBtn=guess?`<button class="btn btn-sm btn-outline" style="margin-top:6px;" onclick="window.open('https://www.google.com/search?q='+encodeURIComponent('${guess} site:boneo.se OR site:booli.se'),'_blank')">🔍 Hitta "${guess}" på Boneo/Booli</button>`:'';
+    fb.innerHTML=`<div class="alert alert-warn">⚠️ <strong>Just denna mäklarsida släpper inte ut bostadsfakta via webblänk</strong> (JavaScript/robot-skydd – bara sidans allmänna lagtext syntes).<br>Gör så här på 10 sek: öppna sidan i din webbläsare → <strong>Skriv ut / Ctrl+P → Spara som PDF</strong> och ladda upp PDF:en här, eller kopiera från Boneo/Booli!<br>${searchBtn}</div>`;
+    st.textContent='Mäklarsidan blockerade direktläsning.';
   }else{
     document.getElementById('prospectText').value=cleaned;
     st.innerHTML=`<span style="color:var(--ok-text)">✅ Hämtade text från länken!</span>`;
@@ -579,7 +580,6 @@ function parseProspectText(mergeMode=false){
   const text=boilerIdx>250?fullText.slice(0,boilerIdx):fullText;
   const lower=text.toLowerCase(),ext=[];
 
-  // Adress (prioriterar "Adress ..." på egen rad, filtrerar bort rubriker/skräp)
   if(!mergeMode||!val('houseName').trim()){
     const junkLine=/(allmän information|undersökningsplikt|utgångspunkt|fastighetsmäklare|cookie|integritet|hoppa till|logga in|välkommen|fakta om bostaden|objektsbeskrivning|:\s*$)/i;
     const addrExplicit=text.match(/^(?:gatuadress|adress)\s*[:\s]+\s*([^\n]{5,65})/im);
@@ -607,7 +607,6 @@ function parseProspectText(mergeMode=false){
   const bym=text.match(/(?:byggår|byggnadsår|uppfört|byggt)[\s:]*(1[89]\d{2}|20[0-2]\d)/i);
   if(bym&&(!mergeMode||num('buildYear')===0)){document.getElementById('buildYear').value=bym[1];ext.push('Byggår: '+bym[1]);}
 
-  // Taxeringsvärde (klarar även "Taxeringsvärde Totalt 9 517 000 kr")
   const tm=text.match(new RegExp('(?:totalt\\s+)?taxeringsvärde(?:\\s+totalt)?[\\s:]*'+NUM_RX,'i'));
   if(tm){const tv=parseSwedishNumber(tm[1]);if(tv>100000){setTkr('taxValue',tv);ext.push('Taxeringsvärde: '+fmtTkr(tv));}}
 
@@ -620,7 +619,6 @@ function parseProspectText(mergeMode=false){
     if(pb>=10000){setTkr('existingPantbrev',pb);ext.push('Pantbrev: '+fmtTkr(pb));}
   }
 
-  // Driftkostnad & antal personer (klarar både "4 personer i hushållet", "Summa årskostnad 50 000" och flerkolumns-PDF!)
   const ds=text.search(/drifts?kostnad(?:er|en)?/i),dBlock=ds>=0?text.slice(ds,ds+1800):text;
   const ppm=text.match(/(?:(\d{1,2})\s+personer\s+i\s+hushållet|(?:personer\s+i\s+hushållet|antal\s+personer|boende\s+i\s+hushållet)[\s:]*(\d{1,2}))\b/i);
   if(ppm){const ppVal=ppm[1]||ppm[2];document.getElementById('prospectPeople').value=ppVal;ext.push('Drift: '+ppVal+' pers');}
@@ -633,7 +631,7 @@ function parseProspectText(mergeMode=false){
   const im=dBlock.match(new RegExp('(?:villaförsäkring|försäkring)[\\s:]*'+NUM_RX,'i'));
 
   const sumYearM=text.match(new RegExp('summa\\s+(?:årskostnad|drifts?kostnad|drift)[\\s:]*'+NUM_RX,'i'));
-  const sumBlockM=dBlock.match(new RegExp('(?:summa(?:\s+drifts?kostnad)?|totalt?)[\\s:]*'+NUM_RX,'i'));
+  const sumBlockM=dBlock.match(new RegExp('(?:summa(?:\\s+drifts?kostnad)?|totalt?)[\\s:]*'+NUM_RX,'i'));
   const ddm=text.match(new RegExp('drifts?kostnad(?:er|en)?(?:\\s*\\(per år\\))?(?:\\s+är)?(?:\\s+ca\\.?)?[\\s:]*'+NUM_RX+'\\s*(?:kr|:-)?\\s*(\\/\\s*mån|per månad|mån|\\/\\s*år|per år|år)?','i'));
 
   const ph=(hm?parseSwedishNumber(hm[1]):0)+(elm?parseSwedishNumber(elm[1]):0);
@@ -782,7 +780,7 @@ function updateAll(){
   document.getElementById('tabRenoBadge').textContent=r03>0?fmtTkr(r03):'0 tkr';
 
   renderUpfront(active,bid,cap,dp,ltv,lag,pbf,npb,sf,extra,r03);
-  renderMonthly(active,bid,loan,ltv,rate,ar,si,mig,md,ma,mop,pp,extOp,mpt,maint,pop,pmt,hp,mcf,mwm,inc,ai,by,tv,borrowers,dedLimit);
+  renderMonthly(active,bid,loan,ltv,rate,ar,aft,min,mig,md,ma,mop,pp,extOp,mpt,maint,pop,pmt,hp,mcf,mwm,inc,ai,by,tv,borrowers,dedLimit);
   renderPriceHistory(ask,bid,bo,active);
   renderRenovations(rm);
   renderExpert(active,bid,ask,by,totOp,rawOp,pp,hp);
@@ -820,14 +818,18 @@ function renderUpfront(active,bid,cap,dp,ltv,lag,pbf,npb,sf,extra,r03){
     ${r03>0?`<div class="row-item"><span>+ Planerade renoveringar 0–3 år</span><strong style="color:var(--danger-text)">${fmtTkr(r03)}</strong></div>`:''}`;
 }
 
-function renderMonthly(active,bid,loan,ltv,rate,ar,si,mig,md,ma,mop,pp,extOp,mpt,maint,pop,pmt,hp,mcf,mwm,inc,ai,by,tv,borrowers,dedLimit){
+function renderMonthly(active,bid,loan,ltv,rate,ar,aft,min,mig,md,ma,mop,pp,extOp,mpt,maint,pop,pmt,hp,mcf,mwm,inc,ai,by,tv,borrowers,dedLimit){
   if(!active){document.getElementById('loanAlerts').innerHTML='';document.getElementById('monthlyBreakdown').innerHTML=`<div class="alert alert-info" style="margin:0;">Månadskostnaden beräknas så fort du laddat in eller matat in ett hus i Flik 1.</div>`;document.getElementById('stressTestBox').innerHTML='';return;}
   document.getElementById('loanAlerts').innerHTML=ai>dedLimit?`<div class="alert alert-info">ℹ️ Årsräntan (${fmtTkr(ai)}) överstiger ${fmtTkr(dedLimit)} för ${borrowers} låntagare – överskjutande del ger 21 % ränteavdrag i stället för 30 %.</div>`:'';
   const pct=inc>0?Math.round((mcf/inc)*100):0,kalp=inc>0?inc-mwm:null;
   const ol=pp!==TARGET_PEOPLE&&checked('adjustDriftTo2')?`Husets driftkostnad (justerad ${pp}→2 pers${extOp>0?' + tillägg':''})`:`Husets driftkostnad${extOp>0?' (inkl. tillägg)':''}`;
+  const interestRows=aft
+    ?`<div class="row-item"><span>Ränta (${rate.toFixed(2)} %, före avdrag)</span><strong>${fmt(mig)}/mån</strong></div>
+      <div class="row-item"><span>Ränteavdrag (${borrowers} låntagare • nettoränta ${fmt(min)}/mån)</span><strong style="color:var(--ok-text)">-${fmt(md)}/mån</strong></div>`
+    :`<div class="row-item"><span>Ränta (${rate.toFixed(2)} %, före avdrag)</span><strong>${fmt(mig)}/mån</strong></div>
+      <div class="row-item"><span>Ränteavdrag (ej avdraget här – fås på deklarationen)</span><span class="hint">(ca ${fmt(md)}/mån)</span></div>`;
   document.getElementById('monthlyBreakdown').innerHTML=`
-    <div class="row-item"><span>Ränta (${rate.toFixed(2)} %${md>0?', brutto '+fmt(mig):''})</span><strong>${fmt(si)}/mån</strong></div>
-    <div class="row-item"><span>Ränteavdrag (${borrowers} låntagare)</span><strong style="color:var(--ok-text)">-${fmt(md)}/mån</strong></div>
+    ${interestRows}
     <div class="row-item"><span>Amortering (${(ar*100).toFixed(0)} %/år, 2026 års regler)</span><strong>${fmt(ma)}/mån</strong></div>
     <div class="row-item"><span>${ol}</span><strong>${fmt(mop)}/mån</strong></div>
     ${hp?`<div class="row-item"><span>🏊 Pool: drift (${checked('poolHeatingInDrift')?'kemi/vatten':'el/värme/kemi'})</span><strong>${fmt(pop)}/mån</strong></div>`:''}
@@ -837,7 +839,7 @@ function renderMonthly(active,bid,loan,ltv,rate,ar,si,mig,md,ma,mop,pp,extOp,mpt
     ${hp?`<div class="row-item"><span>+ Pool löpande underhåll</span><strong>${fmt(pmt)}/mån</strong></div>`:''}
     <div class="row-item"><span>= Ärlig totalkostnad inkl. sparande</span><strong>${fmt(mwm)}/mån</strong></div>
     ${kalp!==null?`<div class="row-item" style="margin-top:6px;background:#f1f5f9;padding:8px 10px;border-radius:7px;"><span>Kvar att leva på (${pct} % av lön)</span><strong style="color:${kalp>15000?'var(--ok-text)':'var(--warn-text)'}">${fmt(kalp)}/mån</strong></div>`:''}`;
-  const sr=rate+2.0,sa=loan*(sr/100),sd=sa<=dedLimit?sa*0.30:(dedLimit*0.30+(sa-dedLimit)*0.21),st=((sa-sd)/12)+ma+mop+mpt+pop;
+  const sr=rate+2.0,sa=loan*(sr/100),sd=sa<=dedLimit?sa*0.30:(dedLimit*0.30+(sa-dedLimit)*0.21),st=((aft?(sa-sd):sa)/12)+ma+mop+mpt+pop;
   document.getElementById('stressTestBox').innerHTML=bid>0?`<div class="alert alert-info" style="margin:0;">🌡️ <strong>Stresstest (+2 % till ${sr.toFixed(2)} %):</strong> Månadskostnaden blir <strong>${fmt(st)}/mån</strong> (+${fmt(st-mcf)}/mån).</div>`:'';
 }
 
