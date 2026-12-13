@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Villakalkyl & Villaexpert 2026</title>
+<link rel="manifest" href="./manifest.json" />
+<meta name="theme-color" content="#1e3a8a" />
+<link rel="icon" type="image/svg+xml" href="./icon.svg" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+:root{--bg:#e3e9f0;--card:#fff;--text:#16202e;--muted:#526173;--border:#c5d1df;--primary:#1b5e4a;--primary-light:#e5f3ee;--primary-hover:#134737;--warn-bg:#fff7e0;--warn-border:#e69500;--warn-text:#854d0e;--danger-bg:#feecec;--danger-border:#dc2626;--danger-text:#991b1b;--ok-bg:#e7f9f1;--ok-border:#059669;--ok-text:#065f46;--radius:11px;--shadow:0 4px 12px rgba(15,23,42,0.08)}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.4;font-size:14px}
+header{background:linear-gradient(135deg,#11382c 0%,#1b5e4a 100%);color:#fff;padding:10px 16px;position:sticky;top:0;z-index:50;box-shadow:0 3px 12px rgba(0,0,0,0.16)}
+.header-inner{max-width:1280px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.brand h1{margin:0;font-size:1.22rem;display:flex;align-items:center;gap:8px}
+.brand p{margin:2px 0 0;font-size:0.78rem;opacity:0.88}
+.header-actions{display:flex;flex-wrap:wrap;gap:6px}
+.btn{border:none;border-radius:8px;padding:7px 12px;font-size:0.84rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:0.15s}
+.btn-primary{background:var(--primary);color:#fff}.btn-primary:hover{background:var(--primary-hover)}
+.btn-white{background:#fff;color:var(--primary)}.btn-ghost{background:rgba(255,255,255,0.16);color:#fff;border:1px solid rgba(255,255,255,0.3)}
+.btn-outline{background:#fff;color:var(--text);border:1px solid var(--border)}.btn-sm{padding:5px 9px;font-size:0.78rem}
+.tabs-wrap{background:#fff;border-bottom:2px solid var(--border);position:sticky;top:56px;z-index:40}
+.tabs{max-width:1280px;margin:0 auto;display:flex;overflow-x:auto;padding:0 12px;gap:2px}
+.tab-btn{background:transparent;border:none;border-bottom:3px solid transparent;padding:10px 14px;font-size:0.88rem;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.tab-btn.active{color:var(--primary);border-bottom-color:var(--primary);background:#f5faf8}
+.badge{display:inline-block;padding:1px 7px;border-radius:999px;font-size:0.72rem;font-weight:700}
+.badge-warn{background:var(--warn-bg);color:var(--warn-text);border:1px solid #f59e0b}
+.badge-danger{background:var(--danger-bg);color:var(--danger-text);border:1px solid #ef4444}
+.badge-ok{background:var(--ok-bg);color:var(--ok-text);border:1px solid #10b981}
+.badge-neutral{background:#e2e8f0;color:#334155}
+main{max-width:1280px;margin:12px auto 30px;padding:0 12px}
+.summary-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:var(--card);border-radius:var(--radius);padding:10px 14px;box-shadow:var(--shadow);border:1px solid var(--border);border-left:4px solid #94a3b8}
+.kpi-label{font-size:0.72rem;color:var(--muted);font-weight:700;text-transform:uppercase}
+.kpi-value{font-size:1.3rem;font-weight:800;margin:2px 0}
+.kpi-sub{font-size:0.76rem;color:var(--muted)}
+.kpi.highlight{background:var(--primary-light);border-color:#7ec4ab;border-left-color:var(--primary)}
+.kpi.highlight .kpi-value{color:var(--primary)}
+.tab-panel{display:none}.tab-panel.active{display:block}
+.grid-2{display:grid;grid-template-columns:1.05fr 0.95fr;gap:12px;align-items:start}
+@media(max-width:900px){.grid-2{grid-template-columns:1fr}.tabs-wrap,header{position:static}}
+.card{background:var(--card);border-radius:var(--radius);padding:13px 15px;box-shadow:var(--shadow);border:1px solid var(--border);border-top:3px solid var(--primary);margin-bottom:12px}
+.card h2{margin:0 0 6px;font-size:1rem;display:flex;align-items:center;justify-content:space-between;gap:7px;padding-bottom:6px;border-bottom:1px solid #e6ecf2}
+.card h3{margin:10px 0 5px;font-size:0.89rem;color:var(--primary)}
+.card-desc{margin:0 0 9px;font-size:0.82rem;color:var(--muted)}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.field{display:flex;flex-direction:column;gap:3px}
+.field label{font-size:0.78rem;font-weight:600;color:#334155}
+.field input,.field select,.field textarea{width:100%;padding:7px 9px;border:1px solid #b6c4d4;border-radius:7px;font-size:0.9rem;font-family:inherit;background:#fff;color:var(--text)}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid #99d5c0;border-color:var(--primary)}
+.hint{font-size:0.73rem;color:var(--muted)}
+.sum-box{background:#eef6f3;border:1.5px solid #7ec4ab;border-radius:9px;padding:8px 12px;margin-top:9px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.sum-box strong{font-size:1.1rem;color:var(--primary)}
+.sum-box.bid{background:#e8f0fe;border-color:#60a5fa}
+.sum-box.bid strong.big{color:#1e3a8a;font-size:1.22rem}
+.quick-pills{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.pill-btn{background:#eef2f6;border:1px solid #cbd5e1;border-radius:999px;padding:3px 9px;font-size:0.74rem;font-weight:600;cursor:pointer;color:var(--text)}
+.pill-btn:hover{background:var(--primary-light);border-color:var(--primary);color:var(--primary)}
+.alert{padding:8px 11px;border-radius:8px;font-size:0.83rem;margin-bottom:7px;border-left:4px solid}
+.alert-warn{background:var(--warn-bg);border-color:var(--warn-border);color:var(--warn-text)}
+.alert-danger{background:var(--danger-bg);border-color:var(--danger-border);color:var(--danger-text)}
+.alert-ok{background:var(--ok-bg);border-color:var(--ok-border);color:var(--ok-text)}
+.alert-info{background:#ebf3fe;border-color:#2563eb;color:#1e3a8a}
+.row-item{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px dashed #dde5ee;font-size:0.87rem;gap:8px}
+.row-item:last-child{border-bottom:none}
+.row-item.total{border-top:2px solid var(--border);border-bottom:none;margin-top:6px;padding-top:8px;font-weight:800;font-size:0.98rem}
+.reno-list{display:flex;flex-direction:column;gap:7px}
+.reno-item{border:1px solid var(--border);border-radius:9px;padding:9px 12px;background:#fafcff;display:grid;grid-template-columns:1.5fr 95px 125px 165px;gap:10px;align-items:center}
+@media(max-width:820px){.reno-item{grid-template-columns:1fr;gap:6px}}
+.reno-title{font-weight:700;font-size:0.89rem;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.reno-meta{font-size:0.76rem;color:var(--muted);margin-top:1px}
+.reno-item input,.reno-item select{padding:6px 8px;border:1px solid #b6c4d4;border-radius:7px;font-size:0.84rem;width:100%}
+.check-item{display:flex;align-items:flex-start;gap:8px;padding:7px 9px;border-radius:8px;border:1px solid #dde5ee;margin-bottom:6px;background:#f9fbfd;cursor:pointer;font-size:0.85rem}
+.check-item input[type="checkbox"]{width:16px;height:16px;margin-top:2px;accent-color:var(--primary)}
+.check-item.done span{text-decoration:line-through;color:var(--muted)}
+.toggle-row{display:flex;align-items:center;gap:8px;font-size:0.84rem;font-weight:600;margin:6px 0;cursor:pointer}
+.toggle-row input{width:16px;height:16px;accent-color:var(--primary)}
+.key-saved-box{display:none;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;background:var(--ok-bg);border:1.5px solid var(--ok-border);color:var(--ok-text);padding:9px 12px;border-radius:8px;margin-bottom:9px;font-size:0.84rem}
+.ai-output{background:#f8fafc;border:1px solid var(--border);border-radius:9px;padding:12px 14px;margin-top:10px;font-size:0.87rem;line-height:1.55}
+.ai-output h4{margin:10px 0 4px;color:var(--primary);font-size:0.95rem}
+.ai-output ul{margin:4px 0 8px 18px;padding:0}
+.compare-table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:0.85rem}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--border)}
+th{background:#f1f5f9;font-weight:700;color:#334155}
+footer{max-width:1280px;margin:0 auto 24px;padding:0 12px;text-align:center;font-size:0.76rem;color:var(--muted)}
+.toast{position:fixed;bottom:18px;right:18px;background:#1a2332;color:#fff;padding:10px 16px;border-radius:9px;font-size:0.86rem;font-weight:600;box-shadow:0 8px 20px rgba(0,0,0,0.24);display:none;z-index:999}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <h1>🏡 <span id="headerAddress">Nytt husobjekt</span> <span class="badge" style="background:rgba(255,255,255,0.22);color:#fff;">2026</span></h1>
+      <p id="activeHouseLabel">Villakalkyl & Villaexpert • 2 personer i hushållet</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-white" onclick="loadSampleHouse()">✨ Testa med exempelhus</button>
+      <button class="btn btn-ghost" onclick="saveCurrentHouse()">💾 Spara hus</button>
+      <button class="btn btn-ghost" onclick="resetHouse()">🔄 Nytt hus</button>
+    </div>
+  </div>
+</header>
+
+<div class="tabs-wrap">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('tab-import',this)">📄 1. Läs in prospekt</button>
+    <button class="tab-btn" onclick="switchTab('tab-calc',this)">💰 2. Ekonomi & Bud</button>
+    <button class="tab-btn" onclick="switchTab('tab-reno',this)">🛠️ 3. Renoveringar <span id="tabRenoBadge" class="badge badge-neutral">0 kr</span></button>
+    <button class="tab-btn" onclick="switchTab('tab-expert',this)">🕵️ 4. Villaexpert & AI <span id="tabFlagBadge" class="badge badge-neutral">0</span></button>
+    <button class="tab-btn" onclick="switchTab('tab-saved',this)">🏠 5. Sparade hus (<span id="savedCount">0</span>)</button>
+  </div>
+</div>
+
+<main>
+  <div class="summary-strip">
+    <div class="kpi highlight"><div class="kpi-label">Månadskostnad (netto)</div><div class="kpi-value" id="kpiMonthly">– kr</div><div class="kpi-sub" id="kpiMonthlySub">Lån + amortering + justerad drift</div></div>
+    <div class="kpi"><div class="kpi-label">Ditt tänkta bud / köppris</div><div class="kpi-value" id="kpiBidPrice">– kr</div><div class="kpi-sub" id="kpiBidSub">Utgångspris: –</div></div>
+    <div class="kpi"><div class="kpi-label">Verkligt totalpris (inkl. 0–3 år)</div><div class="kpi-value" id="kpiTruePrice">– kr</div><div class="kpi-sub" id="kpiTruePriceSub">Bud + lagfart/pantbrev + nära renovering</div></div>
+    <div class="kpi"><div class="kpi-label">Villaexpert-status</div><div class="kpi-value" id="kpiFlags">–</div><div class="kpi-sub" id="kpiFlagsSub">Klicka på flik 4 för analys & checklista</div></div>
+  </div>
+
+  <!-- FLIK 1 -->
+  <section id="tab-import" class="tab-panel active">
+    <div class="grid-2">
+      <div class="card">
+        <h2>📄 Ladda in PDF-prospekt eller klistra in text</h2>
+        <p class="card-desc">Välj mäklarens PDF-fil <strong>eller</strong> klistra in text från Hemnet/Booli. Dina egna siffror om kontantinsats & lån ligger alltid kvar.</p>
+        <div style="display:flex;gap:8px;margin-bottom:9px;flex-wrap:wrap;align-items:center;">
+          <input type="file" id="pdfInput" accept=".pdf" style="display:none;" onchange="handlePdfUpload(event)" />
+          <button class="btn btn-primary" onclick="document.getElementById('pdfInput').click()">📂 Ladda in PDF-prospekt</button>
+          <span class="hint" id="pdfStatusText">Eller klistra in texten i rutan nedan:</span>
+        </div>
+        <div class="field"><textarea id="prospectText" rows="11" placeholder="Klistra in hela texten från husannonsen eller prospektet här..."></textarea></div>
+        <div style="display:flex;gap:8px;margin-top:9px;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="parseProspectText()">🔍 Analysera prospekt & fyll i kalkyl</button>
+          <button class="btn btn-outline" onclick="document.getElementById('prospectText').value=''">Rensa textrutan</button>
+        </div>
+        <div id="parseFeedback" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="card">
+        <h2>🏠 Husets grundfakta</h2>
+        <p class="card-desc">Hushållet som bor i huset är fast inställt på <strong>2 personer</strong> (justerar prospektets driftkostnad).</p>
+        <div class="form-grid">
+          <div class="field" style="grid-column:1 / -1;"><label>Adress / Namn på objekt (visas i sidhuvudet)</label><input type="text" id="houseName" placeholder="Ej angivet" oninput="updateAll()" /></div>
+          <div class="field"><label>Utgångspris (kr)</label><input type="number" id="askingPrice" step="50000" placeholder="0" oninput="syncLoanFromAsking();updateAll()" /></div>
+          <div class="field"><label>Byggår</label><input type="number" id="buildYear" placeholder="År" oninput="autoInitRenovationsFromBuildYear();updateAll()" /></div>
+          <div class="field"><label>Boarea (kvm)</label><input type="number" id="boarea" placeholder="0" oninput="updateAll()" /></div>
+          <div class="field"><label>Biarea (kvm)</label><input type="number" id="biarea" placeholder="0" oninput="updateAll()" /></div>
+          <div class="field"><label>Taxeringsvärde (kr)</label><input type="number" id="taxValue" step="50000" placeholder="0" oninput="updateAll()" /></div>
+          <div class="field"><label>Befintliga pantbrev (kr)</label><input type="number" id="existingPantbrev" step="50000" placeholder="0" oninput="updateAll()" /></div>
+          <div class="field"><label>Prospektets driftkostnad (kr/år)</label><input type="number" id="annualOperating" step="1000" placeholder="0" oninput="state.driftParts=null;updateAll()" /></div>
+          <div class="field"><label>Pers i prospektets drift</label><input type="number" id="prospectPeople" min="1" max="12" value="2" oninput="updateAll()" /></div>
+          <div class="field">
+            <label>Saknad extra drift (kr/år)</label>
+            <input type="number" id="extraAnnualOp" step="500" value="0" oninput="updateAll()" />
+            <div class="quick-pills">
+              <button class="pill-btn" onclick="addExtraOp(7500)">+ Försäkring (7,5 tkr)</button>
+              <button class="pill-btn" onclick="addExtraOp(3600)">+ Elbil (3,6 tkr)</button>
+              <button class="pill-btn" onclick="document.getElementById('extraAnnualOp').value=0;updateAll()">Nollställ</button>
+            </div>
+          </div>
+          <div class="field"><label>Uppvärmningstyp</label>
+            <select id="heatingType" onchange="updateAll()">
+              <option value="okand">Ej angiven / Okänd</option><option value="bergvarme">Bergvärme / Jordvärme</option>
+              <option value="luftvatten">Luft/vatten-värmepump</option><option value="fjarrvarme">Fjärrvärme</option>
+              <option value="franluft">Frånluftsvärmepump</option><option value="direktel">Direktverkande el</option>
+              <option value="pellets_olja">Pellets / Ved / Olja</option>
+            </select>
+          </div>
+          <div class="field"><label>Energiklass</label>
+            <select id="energyClass" onchange="updateAll()">
+              <option value="">Ej angiven</option><option value="A0">A0 (Nollutsläpp 2026)</option>
+              <option value="A">A (Mycket låg)</option><option value="B">B (Låg)</option><option value="C">C (Normalbra)</option>
+              <option value="D">D (Medel)</option><option value="E">E (Hög)</option><option value="F">F (Mycket hög)</option><option value="G">G (Sämst)</option>
+            </select>
+          </div>
+        </div>
+        <div id="driftAdjustmentInfo" style="margin-top:8px;"></div>
+        <label class="toggle-row" style="margin-top:8px;background:#ebf3fe;padding:8px 10px;border-radius:8px;border:1px solid #bfdbfe;">
+          <input type="checkbox" id="hasPool" onchange="onPoolToggle();updateAll()" /> 🏊 Huset har pool (lägger till pooldrift, skötsel & kommande renovering)
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <!-- FLIK 2 -->
+  <section id="tab-calc" class="tab-panel">
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <h2><span>💰 Kontantinsats (Eget kapital), Lån & Ränta</span><button class="btn btn-outline btn-sm" onclick="resetPersonalFinances()">Rensa min ekonomi</button></h2>
+          <div class="form-grid">
+            <div class="field"><label>1. Försäljningspris nuv. bostad (+)</label><input type="number" id="currSale" step="50000" placeholder="0" onfocus="lockBidAnchor()" oninput="onCapitalInput()" /></div>
+            <div class="field"><label>2. Lån nuv. bostad (−)</label><input type="number" id="currLoan" step="50000" placeholder="0" onfocus="lockBidAnchor()" oninput="onCapitalInput()" /></div>
+            <div class="field"><label>3. Existerande sparkapital (+)</label><input type="number" id="existingSavings" step="25000" placeholder="0" onfocus="lockBidAnchor()" oninput="onCapitalInput()" /></div>
+            <div class="field"><label>4. Kommande sparkapital (+)</label><input type="number" id="futureSavings" step="10000" placeholder="0" onfocus="lockBidAnchor()" oninput="onCapitalInput()" /></div>
+          </div>
+          <div class="sum-box">
+            <div><div style="font-size:0.82rem;font-weight:700;">Era totala sparpengar / eget kapital (Kontantinsats)</div><div class="hint">Ändras detta justeras önskat lånebelopp automatiskt</div></div>
+            <strong id="totalCapitalDisplay">0 kr</strong>
+          </div>
+          <div class="form-grid" style="margin-top:10px;">
+            <div class="field">
+              <label>Önskat lånebelopp (kr)</label>
+              <input type="number" id="desiredLoan" step="50000" placeholder="0" oninput="savePersonalFinances();updateAll()" />
+              <div class="quick-pills">
+                <button class="pill-btn" onclick="matchAskingPrice()">Anpassa till utgångspris</button>
+                <button class="pill-btn" onclick="addLoan(150000)">+150 tkr</button>
+                <button class="pill-btn" onclick="addLoan(300000)">+300 tkr</button>
+                <button class="pill-btn" onclick="setMaxLoan90()">Max 90 %-lån</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>Bolåneränta (%)</label>
+              <input type="number" id="interestRate" step="0.05" value="3.10" oninput="savePersonalFinances();updateAll()" />
+              <div class="quick-pills">
+                <button class="pill-btn" onclick="setRate(2.8)">2,8 %</button><button class="pill-btn" onclick="setRate(3.2)">3,2 %</button>
+                <button class="pill-btn" onclick="setRate(4.0)">4,0 %</button><button class="pill-btn" onclick="setRate(5.0)">5,0 %</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>Antal låntagare (styr ränteavdrag)</label>
+              <select id="borrowers" onchange="savePersonalFinances();updateAll()">
+                <option value="2" selected>2 låntagare (30 % upp till 200 tkr ränta)</option>
+                <option value="1">1 låntagare (30 % upp till 100 tkr ränta)</option>
+              </select>
+            </div>
+            <div class="field"><label>Besiktning, flytt & startkostnad (kr)</label><input type="number" id="startFees" step="5000" value="30000" oninput="savePersonalFinances();updateAll()" /></div>
+          </div>
+          <div class="sum-box bid">
+            <div><div style="font-size:0.84rem;font-weight:700;color:#1e3a8a;">Ditt tänkta bud / köppris</div><div id="bidVsAskingHint" style="font-size:0.8rem;margin-top:2px;">Eget kapital + Önskat lånebelopp</div></div>
+            <strong class="big" id="bidPriceDisplay">0 kr</strong>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>👨‍👩‍👧 Hushållets ekonomi & löpande villaunderhåll</h2>
+          <div class="form-grid">
+            <div class="field"><label>Hushållets nettoinkomst / mån (kr)</label><input type="number" id="netIncome" step="1000" value="68000" oninput="savePersonalFinances();updateAll()" /></div>
+            <div class="field"><label>Underhållssparande villa (kr/mån)</label><input type="number" id="monthlyMaint" step="500" value="2500" oninput="savePersonalFinances();updateAll()" /></div>
+          </div>
+          <label class="toggle-row"><input type="checkbox" id="showAfterTax" checked onchange="updateAll()" /> <span id="afterTaxLabel">Visa månadskostnad EFTER ränteavdrag (2 låntagare)</span></label>
+          <label class="toggle-row"><input type="checkbox" id="adjustDriftTo2" checked onchange="updateAll()" /> Justera prospektets driftkostnad automatiskt till 2 personer</label>
+        </div>
+
+        <div class="card" id="poolCard" style="display:none;border-top-color:#2563eb;">
+          <h2>🏊 Pool: Löpande drift & underhåll</h2>
+          <label class="toggle-row" style="margin:4px 0 8px;"><input type="checkbox" id="poolHeatingInDrift" onchange="onPoolHeatingToggle();updateAll()" /> Uppvärmning av pool ingår redan i husets värme/drift (bara kemi/vatten tillkommer)</label>
+          <div class="form-grid">
+            <div class="field"><label>Pool löpande drift (kr/mån)</label><input type="number" id="poolOpMonthly" step="50" value="900" oninput="updateAll()" /></div>
+            <div class="field"><label>Pool löpande underhåll (kr/mån)</label><input type="number" id="poolMaintMonthly" step="50" value="350" oninput="updateAll()" /></div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card"><h2>🧾 Startkostnad, lagfart & pantbrev</h2><div id="upfrontAlerts"></div><div id="upfrontBreakdown"></div></div>
+        <div class="card"><h2>📆 Månadskostnad (Boendekalkyl 2026)</h2><div id="loanAlerts"></div><div id="monthlyBreakdown"></div><div id="stressTestBox" style="margin-top:10px;"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FLIK 3 -->
+  <section id="tab-reno" class="tab-panel">
+    <div class="card">
+      <h2>🛠️ Kommande renoveringar & Livslängds-radar</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:#f1f5f9;padding:10px 14px;border-radius:10px;border:1px solid var(--border);margin-bottom:12px;">
+        <div><label class="toggle-row" style="margin:0;"><input type="checkbox" id="useRot" onchange="updateAll()" /> Räkna med ungefärligt ROT-avdrag (-15 % på totalpriset)</label><span class="hint">ROT gäller arbetskostnaden upp till 50 000 kr/person/år.</span></div>
+        <div style="display:flex;gap:16px;flex-wrap:wrap;">
+          <div><div class="kpi-label">0–3 år (Nära)</div><div style="font-size:1.15rem;font-weight:800;color:var(--danger-text);" id="reno03Total">0 kr</div></div>
+          <div><div class="kpi-label">4–10 år</div><div style="font-size:1.15rem;font-weight:800;color:var(--warn-text);" id="reno410Total">0 kr</div></div>
+          <div><div class="kpi-label">Spara/mån (4–10 år)</div><div style="font-size:1.15rem;font-weight:800;color:var(--primary);" id="renoMonthlySave">0 kr/mån</div></div>
+        </div>
+      </div>
+      <div id="renoList" class="reno-list"></div>
+    </div>
+  </section>
+
+  <!-- FLIK 4 -->
+  <section id="tab-expert" class="tab-panel">
+    <div class="grid-2">
+      <div>
+        <div class="card"><h2>🚨 Villaexpertens analys: Det som sägs & INTE sägs</h2><div id="expertFindings"></div></div>
+        <div class="card">
+          <h2>🤖 Djupare AI-analys i ett klick</h2>
+          <p class="card-desc">Klistra in din gratis <strong>Google Gemini API-nyckel</strong> (från <em>aistudio.google.com</em>) och klicka spara så låses den tryggt i din webbläsare.</p>
+          <div id="apiKeyEntryBox" style="margin-bottom:9px;">
+            <div class="field"><label>Google Gemini API-nyckel (sparas bara lokalt hos dig)</label>
+              <div style="display:flex;gap:6px;"><input type="password" id="geminiKeyInput" placeholder="Klistra in AIza...-nyckel" onkeydown="if(event.key==='Enter')saveApiKey()" /><button class="btn btn-outline" onclick="saveApiKey()">💾 Spara nyckel</button></div>
+            </div>
+          </div>
+          <div id="apiKeySavedBox" class="key-saved-box">
+            <div><strong>✅ Google Gemini API-nyckel är sparad och låst</strong><br><span style="font-size:0.78rem;opacity:0.9;">Nyckel: <code id="apiKeyMasked">••••</code> (kan inte råka skrivas över)</span></div>
+            <button class="btn btn-outline btn-sm" style="color:var(--danger-text);border-color:#fca5a5;" onclick="deleteApiKey()">🗑️ Ta bort sparad nyckel</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-primary" id="runAiBtn" onclick="runDirectAiAnalysis()">🤖 Kör AI-djupanalys direkt</button>
+            <button class="btn btn-outline" onclick="copyAiPrompt()">📋 Kopiera underlag till chatt</button>
+          </div>
+          <div id="aiResultBox"></div>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <h2>📝 Checklista till visning & besiktning</h2>
+          <div id="checklistContainer"></div>
+          <h3>Egna visningsanteckningar & betyg</h3>
+          <div class="field" style="margin-bottom:8px;"><label>Ert helhetsbetyg (1–5)</label>
+            <select id="houseRating" onchange="updateAll()"><option value="0">Ej betygsatt</option><option value="5">⭐⭐⭐⭐⭐ (5/5)</option><option value="4">⭐⭐⭐⭐ (4/5)</option><option value="3">⭐⭐⭐ (3/5)</option><option value="2">⭐⭐ (2/5)</option><option value="1">⭐ (1/5)</option></select>
+          </div>
+          <div class="field"><textarea id="userNotes" rows="3" placeholder="Egna intryck från visningen..."></textarea></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FLIK 5 -->
+  <section id="tab-saved" class="tab-panel">
+    <div class="card"><h2>🏠 Mina sparade hus – Jämför sida vid sida</h2><p class="card-desc">Tryck på <strong>"💾 Spara hus"</strong> högst upp för att spara aktuellt objekt.</p><div id="savedHousesContainer"></div></div>
+  </section>
+</main>
+
+<footer>Vägledande villakalkyl enligt svenska regler 2026 • Alla siffror och ev. API-nyckel sparas endast lokalt i din egen webbläsare • Kontrollera alltid slutgiltiga villkor med bank och besiktningsman.</footer>
+<div id="toast" class="toast">Meddelande</div>
+
+<script>
+const CURRENT_YEAR=2026, TARGET_PEOPLE=2;
+const PERSONAL_IDS=['currSale','currLoan','existingSavings','futureSavings','desiredLoan','startFees','interestRate','borrowers','netIncome','monthlyMaint'];
+const HOUSE_TEXT_IDS=['houseName','askingPrice','buildYear','boarea','biarea','taxValue','existingPantbrev','annualOperating','userNotes'];
+const RENO_TEMPLATE=[
+  {id:'tak',name:'Tak (papp, läkt & pannor/plåt)',lifespan:40,baseCost:230000,areaScale:true,desc:'Livslängd ca 35–45 år.'},
+  {id:'dranering',name:'Dränering & grundisolering',lifespan:40,baseCost:210000,areaScale:true,desc:'Källare/souterräng. Ca 35–40 år.'},
+  {id:'varme',name:'Värmesystem / Värmepump',lifespan:18,baseCost:175000,areaScale:false,desc:'Pump 15–20 år. Direktel -> pump ~160–240 tkr.'},
+  {id:'badrum',name:'Badrum / Våtrum (tätskikt)',lifespan:25,baseCost:210000,areaScale:false,desc:'Livslängd ca 20–25 år.'},
+  {id:'fonster',name:'Fönster & altandörrar',lifespan:35,baseCost:145000,areaScale:true,desc:'Gamla 2-glas drar värme.'},
+  {id:'stammar',name:'Vatten- & avloppsledningar',lifespan:48,baseCost:170000,areaScale:false,desc:'Rör före 1975 riskerar läckage.'},
+  {id:'el',name:'Elcentral, jordfelsbrytare & ledningar',lifespan:45,baseCost:90000,areaScale:false,desc:'Äldre hus saknar ofta jordfelsbrytare.'},
+  {id:'fasad',name:'Fasad (målning, panel eller puts)',lifespan:20,baseCost:110000,areaScale:true,desc:'Målning vart 10–15:e år.'},
+  {id:'kok',name:'Kök & vitvaror',lifespan:28,baseCost:190000,areaScale:false,desc:'Äldre kök kan ha dolda kopplingar.'},
+  {id:'pool',name:'Pool: liner/poolduk, pump & poolvärme',lifespan:14,baseCost:45000,areaScale:false,poolOnly:true,desc:'Poolliner & värmepump ca 10–15 år.'}
+];
+
+let state={id:null,prospectFlags:[],foundYears:{},renoItems:[],checkedItems:{},driftParts:null,areaDiscrepancy:null}, anchorBid=0;
+const val=id=>document.getElementById(id)?.value||'', num=id=>Number(val(id))||0, checked=id=>!!document.getElementById(id)?.checked;
+const fmt=n=>(isNaN(n)||n===null)?'– kr':Math.round(n).toLocaleString('sv-SE')+' kr';
+
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';clearTimeout(window._tt);window._tt=setTimeout(()=>{t.style.display='none';},2800);}
+function switchTab(id,btn){document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));document.getElementById(id).classList.add('active');btn.classList.add('active');if(id==='tab-saved')renderSavedHouses();}
+
+const getSavedApiKey=()=>(localStorage.getItem('villaexpert_gemini_key')||'').trim();
+function renderApiKeyUi(){
+  const k=getSavedApiKey(),eb=document.getElementById('apiKeyEntryBox'),sb=document.getElementById('apiKeySavedBox');
+  if(k){eb.style.display='none';sb.style.display='flex';document.getElementById('apiKeyMasked').textContent=k.length>8?`${k.slice(0,4)}••••••••${k.slice(-4)}`:'••••••••';}
+  else{eb.style.display='block';sb.style.display='none';}
+}
+function saveApiKey(){
+  const inp=document.getElementById('geminiKeyInput'),k=(inp.value||'').trim();
+  if(!k){showToast('Klistra in en API-nyckel först!');return;}
+  localStorage.setItem('villaexpert_gemini_key',k);inp.value='';renderApiKeyUi();showToast('API-nyckel sparad och låst!');
+}
+function deleteApiKey(){
+  if(!confirm('Vill du ta bort den sparade Google Gemini API-nyckeln?'))return;
+  localStorage.removeItem('villaexpert_gemini_key');document.getElementById('geminiKeyInput').value='';renderApiKeyUi();showToast('API-nyckeln togs bort – du kan nu lägga in en ny.');
+}
+
+function savePersonalFinances(){const d={};PERSONAL_IDS.forEach(id=>d[id]=val(id));localStorage.setItem('villaexpert_my_finances_2026',JSON.stringify(d));}
+function loadPersonalFinances(){try{const d=JSON.parse(localStorage.getItem('villaexpert_my_finances_2026')||'{}');PERSONAL_IDS.forEach(id=>{if(d[id]!==undefined&&d[id]!=='')document.getElementById(id).value=d[id];});}catch{}}
+function resetPersonalFinances(){['currSale','currLoan','existingSavings','futureSavings','desiredLoan'].forEach(id=>document.getElementById(id).value='');document.getElementById('borrowers').value='2';anchorBid=0;savePersonalFinances();updateAll();showToast('Dina ekonomisiffror rensades.');}
+
+const getTotalCapital=()=>(num('currSale')-num('currLoan'))+num('existingSavings')+num('futureSavings');
+function lockBidAnchor(){const c=getTotalCapital()+num('desiredLoan');anchorBid=c>0?c:num('askingPrice');}
+function onCapitalInput(){if(anchorBid>0)document.getElementById('desiredLoan').value=Math.max(0,anchorBid-getTotalCapital());savePersonalFinances();updateAll();}
+function addExtraOp(a){document.getElementById('extraAnnualOp').value=num('extraAnnualOp')+a;updateAll();}
+
+function getAdjustedOperating(raw,pp){
+  if(!raw||!checked('adjustDriftTo2')||pp===TARGET_PEOPLE)return{adjusted:raw,diff:0,note:''};
+  const r=TARGET_PEOPLE/Math.max(1,pp);
+  if(state.driftParts&&(state.driftParts.heat>0||state.driftParts.va>0)){
+    const h=state.driftParts.heat||0,v=state.driftParts.va||0,rest=Math.max(0,raw-h-v);
+    const ah=h*0.80+(h*0.20)*r,av=v*0.35+(v*0.65)*r,adj=Math.round(ah+av+rest);
+    return{adjusted:adj,diff:adj-raw,note:`Värme/el 20 % rörlig (${fmt(ah-h)}), VA 65 % rörlig (${fmt(av-v)}).`};
+  }
+  const adj=Math.round(raw*0.65+(raw*0.35)*r);
+  return{adjusted:adj,diff:adj-raw,note:`Schablonjustering från ${pp} till 2 pers (35 % rörlig del).`};
+}
+
+function initRenoItems(by=0,fy={}){
+  by=Number(by)||0;const hp=checked('hasPool'),sc=Math.max(0.75,Math.min(1.5,(num('boarea')||130)/130)),pm={};
+  state.renoItems.forEach(x=>pm[x.id]=x);
+  state.renoItems=RENO_TEMPLATE.filter(t=>!t.poolOnly||hp).map(tpl=>{
+    if(pm[tpl.id]&&!Object.keys(fy).length&&by===0)return pm[tpl.id];
+    const ey=fy[tpl.id]||(pm[tpl.id]?pm[tpl.id].year:''), ay=ey?Number(ey):(!tpl.poolOnly&&by>1800?by:null), rem=ay?(tpl.lifespan-(CURRENT_YEAR-ay)):null;
+    let bucket='none';
+    if(tpl.id==='varme'&&val('heatingType')==='direktel')bucket='0-3';
+    else if(tpl.id==='pool'&&hp&&!ey)bucket='4-10';
+    else if(rem!==null){if(rem<=3)bucket='0-3';else if(rem<=10)bucket='4-10';}
+    return{id:tpl.id,name:tpl.name,desc:tpl.desc,lifespan:tpl.lifespan,year:ey||'',assumedFromBuildYear:!ey&&!tpl.poolOnly&&by>1800,cost:Math.round((tpl.areaScale?tpl.baseCost*sc:tpl.baseCost)/5000)*5000,bucket};
+  });
+}
+
+function onPoolToggle(){initRenoItems(num('buildYear'),state.foundYears);}
+function onPoolHeatingToggle(){const i=checked('poolHeatingInDrift'),c=num('poolOpMonthly');if(i&&c>=700)document.getElementById('poolOpMonthly').value=250;else if(!i&&c<=350)document.getElementById('poolOpMonthly').value=900;}
+function autoInitRenovationsFromBuildYear(){initRenoItems(num('buildYear'),state.foundYears);}
+function syncLoanFromAsking(){const a=num('askingPrice');if(a>0&&num('desiredLoan')===0){const c=getTotalCapital();document.getElementById('desiredLoan').value=c>0?Math.max(0,a-c):Math.round(a*0.85);savePersonalFinances();}}
+function matchAskingPrice(){const a=num('askingPrice');if(a){document.getElementById('desiredLoan').value=Math.max(0,a-getTotalCapital());savePersonalFinances();updateAll();}}
+function addLoan(d){document.getElementById('desiredLoan').value=Math.max(0,num('desiredLoan')+d);savePersonalFinances();updateAll();}
+function setMaxLoan90(){const c=getTotalCapital();if(c<=0){showToast('Fyll i ert egna kapital först!');return;}document.getElementById('desiredLoan').value=Math.round(c*9);savePersonalFinances();updateAll();}
+function setRate(r){document.getElementById('interestRate').value=r.toFixed(2);savePersonalFinances();updateAll();}
+
+async function handlePdfUpload(e){
+  const file=e.target.files?.[0];if(!file)return;
+  const st=document.getElementById('pdfStatusText');
+  if(typeof pdfjsLib==='undefined'){st.innerHTML='<span style="color:var(--danger-text)">PDF-läsaren kunde inte laddas (kräver internet). Klistra in texten nedan istället!</span>';return;}
+  st.textContent=`Läser in "${file.name}"...`;
+  try{
+    const buf=await file.arrayBuffer(),pdf=await pdfjsLib.getDocument({data:buf,disableWorker:true}).promise;
+    let txt='';
+    for(let p=1;p<=pdf.numPages;p++){
+      const page=await pdf.getPage(p),cnt=await page.getTextContent();
+      let ly=null,pl='';
+      cnt.items.forEach(it=>{const y=it.transform?Math.round(it.transform[5]):null;if(ly!==null&&y!==null&&Math.abs(y-ly)>4)pl+='\n';else if(pl&&!pl.endsWith('\n')&&!pl.endsWith(' '))pl+=' ';pl+=it.str;if(it.hasEOL)pl+='\n';ly=y;});
+      txt+=pl+'\n\n';
+    }
+    if(txt.trim().length<40){st.innerHTML='<span style="color:var(--warn-text)">PDF:en verkar vara skannade bilder. Kopiera texten från Hemnet istället.</span>';return;}
+    document.getElementById('prospectText').value=txt.trim();
+    st.innerHTML=`<span style="color:var(--ok-text)">✅ Läste in ${pdf.numPages} sidor från "${file.name}"!</span>`;
+    parseProspectText();
+  }catch(err){st.innerHTML=`<span style="color:var(--danger-text)">Kunde inte läsa PDF:en (${err.message}).</span>`;}
+  e.target.value='';
+}
+
+function parseSwedishNumber(raw){
+  if(!raw)return 0;
+  let s=raw.toLowerCase().replace(/\u00a0/g,' ').trim();
+  const isM=/mkr|milj/.test(s);s=s.replace(/mkr|miljoner|milj|kr|:-|sek/g,'').trim();
+  if(isM)return Math.round(parseFloat(s.replace(/\s+/g,'').replace(',','.'))*1000000)||0;
+  return Math.round(parseFloat(s.replace(/\s+/g,'').replace(/\.(\d{3})/g,'$1').replace(',','.')))||0;
+}
+
+function clearHouseOnly(keepText=false){
+  HOUSE_TEXT_IDS.forEach(id=>document.getElementById(id).value='');
+  if(!keepText)document.getElementById('prospectText').value='';
+  document.getElementById('prospectPeople').value='2';document.getElementById('extraAnnualOp').value='0';
+  document.getElementById('heatingType').value='okand';document.getElementById('energyClass').value='';
+  document.getElementById('houseRating').value='0';document.getElementById('hasPool').checked=false;
+  document.getElementById('poolHeatingInDrift').checked=false;document.getElementById('poolOpMonthly').value='900';
+  document.getElementById('parseFeedback').innerHTML='';document.getElementById('aiResultBox').innerHTML='';
+  state={id:null,prospectFlags:[],foundYears:{},renoItems:[],checkedItems:{},driftParts:null,areaDiscrepancy:null};
+}
+
+function parseProspectText(){
+  const raw=val('prospectText');if(!raw.trim()){showToast('Klistra in text eller ladda in en PDF först!');return;}
+  clearHouseOnly(true);
+  const fullText=raw.replace(/\u00a0/g,' ');
+  const boilerIdx=fullText.search(/\b(att köpa med bjurfors|köparens undersökningsplikt|försäljningsprocessen|anlita en besiktningsman|redovisning av tilläggstjänster)\b/i);
+  const text=boilerIdx>250?fullText.slice(0,boilerIdx):fullText;
+  const lower=text.toLowerCase(),ext=[];
+
+  const addrExplicit=text.match(/(?:gatuadress|adress)\s*[:\n]+\s*([^\n]{4,60})/i);
+  let foundAddr=addrExplicit?addrExplicit[1].trim():'';
+  if(!foundAddr){
+    const lines=text.split(/\n+/).map(l=>l.trim()).filter(l=>l.length>=4&&l.length<=65);
+    const streetRx=/[A-ZÅÄÖ][a-zåäö\-]+(?:vägen|gatan|stigen|gränd|backen|allén|torget|platsen|kullen|strand|gata|väg)\s+\d+[A-Za-z]?/i;
+    foundAddr=lines.find(l=>streetRx.test(l))||lines.find(l=>/\d/.test(l)&&!/pris|kr|rum|kvm|m²|besikt|energi|drift|pantbrev|taxer|19\d\d|20\d\d/i.test(l))||lines[0]||'';
+  }
+  if(foundAddr){document.getElementById('houseName').value=foundAddr.slice(0,60);ext.push('Adress: '+foundAddr.slice(0,32));}
+
+  let pm=text.match(/(?:utgångspris|begärt pris|accepterat pris|pris)[\s:]*([\d\s.,]+\s*(?:mkr|milj(?:oner)?|kr|:-)?)/i)||text.match(/\b(\d[\d\s.]{5,9})\s*(?:kr|:-)/i);
+  if(pm){const p=parseSwedishNumber(pm[1]);if(p>=400000&&p<=40000000){document.getElementById('askingPrice').value=p;syncLoanFromAsking();ext.push('Pris: '+fmt(p));}}
+
+  const bom=text.match(/(?:boarea|boyta)[\s:]*(\d{2,3})\s*(?:\+\s*(\d{1,3}))?\s*(?:kvm|m²|m2)?/i);
+  if(bom){document.getElementById('boarea').value=bom[1];ext.push('Boarea: '+bom[1]+' kvm');if(bom[2])document.getElementById('biarea').value=bom[2];}
+  const taxAreaM=text.match(/boarea[\s:]*(\d{2,3})\s*kvm\s+enligt\s+säljaren\s+och\s+(\d{2,3})\s*kvm\s+enligt\s+taxering/i);
+  if(taxAreaM&&taxAreaM[1]!==taxAreaM[2])state.areaDiscrepancy={seller:Number(taxAreaM[1]),tax:Number(taxAreaM[2])};
+
+  const bim=text.match(/(?:biarea|biyta)[\s:]*(\d{1,3})\s*(?:kvm|m²|m2)?/i);
+  if(bim&&!val('biarea')){document.getElementById('biarea').value=bim[1];ext.push('Biarea: '+bim[1]+' kvm');}
+
+  const bym=text.match(/(?:byggår|byggnadsår|uppfört|byggt)[\s:]*(1[89]\d{2}|20[0-2]\d)/i);
+  if(bym){document.getElementById('buildYear').value=bym[1];ext.push('Byggår: '+bym[1]);}
+
+  const tm=text.match(/(?:totalt\s+)?taxeringsvärde[\s:]*([\d\s.]+)\s*(?:kr|:-)?/i);
+  if(tm){const tv=parseSwedishNumber(tm[1]);if(tv>100000){document.getElementById('taxValue').value=tv;ext.push('Taxeringsvärde: '+fmt(tv));}}
+
+  const pbs=text.search(/\b(pantbrev|inteckningar)\b/i);
+  if(pbs>=0){
+    let pbc=text.slice(pbs,pbs+200);const pbe=pbc.slice(12).search(/\b(drifts?kostnad|taxeringsvärde|energideklaration|utgångspris|byggnadsår)\b/i);
+    if(pbe>0)pbc=pbc.slice(0,pbe+12);
+    const pbk=pbc.match(/([\d\s.]{5,14})\s*(?:kr|:-)/i),pbn=pbc.match(/(?:sammanlagt|totalt|om|på|uppgår till|:)\s*([\d\s.]{6,14})/i);
+    const pb=parseSwedishNumber(pbk?pbk[1]:(pbn?pbn[1]:''));
+    if(pb>=10000){document.getElementById('existingPantbrev').value=pb;ext.push('Pantbrev: '+fmt(pb));}
+  }
+
+  const ds=text.search(/drifts?kostnad(?:er|en)?/i),dc=ds>=0?text.slice(ds,ds+750):text;
+  const ns=dc.slice(25).search(/\b(energideklaration|taxeringsvärde|pantbrev|inteckningar|byggnadssätt|uteplats)\b/i);
+  const db=ns>0?dc.slice(0,ns+25):dc;
+  const ppm=db.match(/(?:personer i hushållet|antal personer|boende i hushållet)[\s:]*(\d{1,2})\b/i);
+  if(ppm){document.getElementById('prospectPeople').value=ppm[1];ext.push('Drift: '+ppm[1]+' pers');}
+
+  const hm=db.match(/(?:uppvärmning|värme|el(?:kostnad)?|hushållsel)[\s:]*([\d\s.]{3,9})\s*(?:kr|:-)/i);
+  const vam=db.match(/(?:vatten\s*\/\s*avlopp|vatten\s+och\s+avlopp|va)[\s:]*([\d\s.]{3,9})\s*(?:kr|:-)/i);
+  const wm=db.match(/(?:renhållning|sophämtning|sopor)[\s:]*([\d\s.]{3,8})\s*(?:kr|:-)/i);
+  const sm2=db.match(/(?:sotning)[\s:]*([\d\s.]{2,6})\s*(?:kr|:-)/i);
+  const im=db.match(/(?:försäkring|villaförsäkring)[\s:]*([\d\s.]{3,8})\s*(?:kr|:-)/i);
+  const sm=db.match(/(?:summa(?:\s+drifts?kostnad)?|totalt?)[\s:]*([\d\s.]{4,10})\s*(?:kr|:-)?/i);
+  const ddm=text.match(/drifts?kostnad(?:er|en)?(?:\s*\(per år\))?(?:\s+är)?(?:\s+ca\.?)?[\s:]*([\d\s.]{4,10})\s*(?:kr|:-)?\s*(\/\s*mån|per månad|mån|\/\s*år|per år|år)?/i);
+
+  const ph=hm?parseSwedishNumber(hm[1]):0,pv=vam?parseSwedishNumber(vam[1]):0,pw=wm?parseSwedishNumber(wm[1]):0,psot=sm2?parseSwedishNumber(sm2[1]):0,pi=im?parseSwedishNumber(im[1]):0;
+  let ad=0;
+  if(sm)ad=parseSwedishNumber(sm[1]);
+  else if(ddm){ad=parseSwedishNumber(ddm[1]);const u=(ddm[2]||'').toLowerCase();if(/mån/.test(u)||(ad>0&&ad<12000&&!/år/.test(u)))ad*=12;}
+  else if(ph+pv+pw+psot+pi>0)ad=ph+pv+pw+psot+pi;
+  if(ad>0){
+    document.getElementById('annualOperating').value=ad;
+    state.driftParts={heat:ph,va:pv,fixed:pw+psot+pi,missingInsurance:(ph>0||pv>0||pw>0)&&pi===0,evExcluded:/inte\s+laddning\s+av\s+elbil|exkl.*elbil/i.test(db)};
+    ext.push('Drift: '+fmt(ad)+'/år');
+  }
+
+  const enm=text.match(/energiklass[\s:\-]*(A0|[A-G])\b/i)||text.match(/\bklass\s+(A0|[A-G])\b/i);
+  if(enm){const cls=enm[1].toUpperCase();document.getElementById('energyClass').value=cls;ext.push('Energiklass: '+cls);}
+
+  let heat='okand';
+  if(/bergvärme|jordvärme|bergvärmepump/.test(lower))heat='bergvarme';
+  else if(/luft[\s/-]*vatten/.test(lower))heat='luftvatten';
+  else if(/fjärrvärme/.test(lower))heat='fjarrvarme';
+  else if(/frånluft/.test(lower))heat='franluft';
+  else if(/direktverkande el|elradiator|elvärme|elpanna/.test(lower))heat='direktel';
+  else if(/pellets|olje|vedpanna/.test(lower))heat='pellets_olja';
+  if(heat!=='okand'){document.getElementById('heatingType').value=heat;ext.push('Uppvärmning');}
+
+  if(/\b(pool|pooltak|poolliner|poolvärmepump|swimmingpool)\b/i.test(lower)&&!/gemensam pool|poolområde i förening/i.test(lower)){
+    document.getElementById('hasPool').checked=true;
+    const phi=/(?:ingår|inkludera).{0,60}(?:uppvärmning av pool|poolvärme|pool)/i.test(text);
+    document.getElementById('poolHeatingInDrift').checked=phi;
+    document.getElementById('poolOpMonthly').value=phi?250:900;
+    ext.push(phi?'🏊 Pool (värme i drift)':'🏊 Pool');
+  }
+
+  const fy={},km={tak:/\b(tak|takbyte|takpannor|plåttak|takpapp|tegeltak|yttertak)\b/i,dranering:/\b(dräner|isodrän|platon|fuktspärr|källarvägg)\b/i,varme:/\b(värmepump|bergvärme|luft[\s/-]*vatten|panna|värmesystem|radiator)\b/i,badrum:/\b(badrum|våtrum|duschrum|wc)\b/i,fonster:/\b(fönster|3-glas|treglas)\b/i,stammar:/\b(stammar|stambyte|avlopp|vattenledning|relining|rör)\b/i,el:/\b(elcentral|jordfelsbrytare|omdragen el|ny el|elinstallation)\b/i,fasad:/\b(fasad|ommålad|målad|puts|träpanel)\b/i,kok:/\b(kök|köksrenovering)\b/i,pool:/\b(pool|liner|poolduk|poolvärme)\b/i};
+  text.split(/[\n.!?]+/).forEach(s=>{const yrs=s.match(/\b(19[5-9]\d|20[0-2]\d)\b/g);if(!yrs)return;const lat=Math.max(...yrs.map(Number));Object.entries(km).forEach(([k,rx])=>{if(rx.test(s)&&(!fy[k]||lat>fy[k]))fy[k]=lat;});});
+  state.foundYears=fy;if(Object.keys(fy).length)ext.push(Object.keys(fy).length+' renoveringsårtal');
+
+  const flags=[];
+  const isFrikopt=/upplåtelseform[\s:]*friköpt|\bfriköpt\b/i.test(text);
+  const hasTomtratt=/upplåtelseform[\s:]*tomträtt|\btomträtt\b/i.test(text);
+  const hasArrende=/\barrende(?:rar|s|t)?\b/i.test(text);
+  if(hasTomtratt||(hasArrende&&!isFrikopt))flags.push('tomtratt');
+  else if(hasArrende&&isFrikopt)flags.push('sidoarrende');
+
+  if(/friskrivning|friskriver|dödsbo/.test(lower))flags.push('friskrivning');
+  if(/enskilt vatten|enskilt avlopp|trekammarbrunn|slamavskiljare|minireningsverk/.test(lower))flags.push('enskilt_va');
+  if(/servitut|gemensamhetsanläggning|samfällighet/.test(lower))flags.push('servitut');
+  if(/krypgrund|torpargrund/.test(lower))flags.push('krypgrund');
+  if(/platta på mark|grund:\s*betongplatta/.test(lower))flags.push('platta');
+  if(/blåbetong|radon/.test(lower))flags.push('radon');
+  if(/enstegstätad/.test(lower))flags.push('puts');
+  if(/solceller/.test(lower))flags.push('solceller');
+  if(/besiktigad|överlåtelsebesiktning/.test(lower))flags.push('besiktigad');
+  state.prospectFlags=flags;
+
+  initRenoItems(num('buildYear'),fy);
+  document.getElementById('parseFeedback').innerHTML=`<div class="alert alert-ok"><strong>Klart! Jag hittade:</strong><br>${ext.length?ext.map(e=>'✅ '+e).join(' • '):'Kunde inte tolka siffror automatiskt.'}</div>`;
+  updateAll();showToast('Prospektet analyserades!');
+}
+
+function updateAll(){
+  const hn=val('houseName').trim()||'Nytt husobjekt',ask=num('askingPrice'),bo=num('boarea');
+  const borrowers=Number(val('borrowers'))||2,dedLimit=borrowers===2?200000:100000;
+  document.getElementById('headerAddress').textContent=hn;
+  document.title=(hn!=='Nytt husobjekt'?hn+' – Villakalkyl':'Villakalkyl & Villaexpert 2026');
+  document.getElementById('activeHouseLabel').textContent=`Villakalkyl & Villaexpert${ask>0?' • Utgångspris '+fmt(ask):''}${bo>0?' • '+bo+' kvm':''} • ${borrowers} låntagare`;
+  document.getElementById('afterTaxLabel').textContent=`Visa månadskostnad EFTER ränteavdrag (${borrowers} låntagare)`;
+
+  const cap=getTotalCapital(),loan=num('desiredLoan'),bid=Math.max(0,cap+loan);
+  const sf=num('startFees'),tv=num('taxValue'),epb=num('existingPantbrev'),by=num('buildYear');
+  const rawOp=num('annualOperating'),pp=num('prospectPeople')||TARGET_PEOPLE,extOp=num('extraAnnualOp');
+  const rate=num('interestRate'),inc=num('netIncome'),maint=num('monthlyMaint');
+  const aft=checked('showAfterTax'),rot=checked('useRot'),hp=checked('hasPool');
+  const pop=hp?num('poolOpMonthly'):0,pmt=hp?num('poolMaintMonthly'):0;
+
+  const adj=getAdjustedOperating(rawOp,pp),totOp=adj.adjusted+extOp;
+  document.getElementById('driftAdjustmentInfo').innerHTML=(rawOp>0&&pp!==TARGET_PEOPLE&&checked('adjustDriftTo2'))
+    ?`<div class="alert alert-info" style="margin:0;">👥 <strong>Drift justerad ${pp} → 2 pers:</strong> ${fmt(rawOp)}/år blir <strong>${fmt(adj.adjusted)}/år</strong> (${adj.diff>=0?'+':''}${fmt(adj.diff)}/år). <span class="hint">${adj.note}</span></div>`:'';
+
+  document.getElementById('poolCard').style.display=hp?'block':'none';
+  document.getElementById('totalCapitalDisplay').textContent=fmt(cap);
+  document.getElementById('bidPriceDisplay').textContent=fmt(bid);
+
+  let askHtml='Eget kapital + Önskat lånebelopp',kpiSub='Eget kapital + önskat lån';
+  if(ask>0&&bid>0){
+    const diff=bid-ask,pct=((diff/ask)*100).toFixed(1).replace('.',',');
+    if(diff===0){askHtml=`Utgångspris: <strong>${fmt(ask)}</strong> • <span style="color:var(--ok-text);font-weight:700;">Exakt på utgångspris</span>`;kpiSub=`Utgångspris: ${fmt(ask)} (Exakt på)`;}
+    else if(diff>0){askHtml=`Utgångspris: <strong>${fmt(ask)}</strong> • <span style="color:#b45309;font-weight:700;">▲ +${fmt(diff)} (+${pct} %) över utgångspris</span>`;kpiSub=`Utgångspris: ${fmt(ask)} (+${fmt(diff)})`;}
+    else{askHtml=`Utgångspris: <strong>${fmt(ask)}</strong> • <span style="color:var(--ok-text);font-weight:700;">▼ −${fmt(Math.abs(diff))} (${pct} %) under utgångspris</span>`;kpiSub=`Utgångspris: ${fmt(ask)} (−${fmt(Math.abs(diff))})`;}
+  }else if(ask>0){askHtml=`Utgångspris i prospekt: <strong>${fmt(ask)}</strong>`;kpiSub=`Utgångspris: ${fmt(ask)}`;}
+  document.getElementById('bidVsAskingHint').innerHTML=askHtml;
+
+  if(state.renoItems.length===0)initRenoItems(by,state.foundYears);
+  const ltv=bid>0?(loan/bid)*100:0,dp=bid>0?(cap/bid)*100:0;
+  const lag=bid>0?Math.round(Math.max(bid,tv)*0.015)+825:0;
+  const npb=Math.max(0,loan-epb),pbf=npb>0?Math.round(npb*0.02)+375:0,extra=lag+pbf+sf;
+
+  const ai=loan*(rate/100),ad=ai<=dedLimit?ai*0.30:(dedLimit*0.30+(ai-dedLimit)*0.21);
+  const mig=ai/12,md=ad/12,min=mig-md;
+  let ar=0;if(ltv>70)ar=0.02;else if(ltv>50)ar=0.01;const ma=(loan*ar)/12;
+  let apt=0;if(bid>0&&by<2012)apt=tv>0?Math.min(10425,Math.round(tv*0.0075)):10425;
+  const mpt=apt/12,mop=totOp/12,si=aft?min:mig;
+  const mcf=si+ma+mop+mpt+pop,mwm=mcf+maint+pmt;
+
+  let r03=0,r410=0;const rm=rot?0.85:1;
+  state.renoItems.forEach(i=>{const c=Math.round(i.cost*rm);if(i.bucket==='0-3')r03+=c;else if(i.bucket==='4-10')r410+=c;});
+  const rms=Math.round(r410/84),ttp=bid+lag+pbf+r03;
+
+  document.getElementById('kpiMonthly').textContent=bid>0?fmt(mcf):'– kr';
+  document.getElementById('kpiMonthlySub').textContent=bid>0?`Inkl. underhåll${hp?' & pool':''}: ${fmt(mwm)}/mån`:'Fyll i kapital & lån';
+  document.getElementById('kpiBidPrice').textContent=bid>0?fmt(bid):'– kr';
+  document.getElementById('kpiBidSub').textContent=kpiSub;
+  document.getElementById('kpiTruePrice').textContent=bid>0?fmt(ttp):'– kr';
+  document.getElementById('kpiTruePriceSub').textContent=r03>0?`Inkl. ${fmt(r03)} nära renovering`:'Bud + lagfart/pantbrev';
+  document.getElementById('reno03Total').textContent=fmt(r03);document.getElementById('reno410Total').textContent=fmt(r410);
+  document.getElementById('renoMonthlySave').textContent=fmt(rms)+'/mån';
+  document.getElementById('tabRenoBadge').textContent=r03>0?fmt(r03):'0 kr';
+
+  renderUpfront(bid,cap,dp,ltv,lag,pbf,npb,sf,extra,r03);
+  renderMonthly(bid,loan,ltv,rate,ar,si,mig,md,ma,mop,pp,extOp,mpt,maint,pop,pmt,hp,mcf,mwm,inc,ai,by,tv,borrowers,dedLimit);
+  renderRenovations(rm);
+  renderExpert(bid,by,totOp,rawOp,pp,hp);
+}
+
+function renderUpfront(bid,cap,dp,ltv,lag,pbf,npb,sf,extra,r03){
+  const al=[];
+  if(bid>0&&dp<9.99)al.push(`<div class="alert alert-danger">⚠️ <strong>För låg kontantinsats (${dp.toFixed(1)} %):</strong> Minst 10 % krävs enligt 2026 års bolånetak.</div>`);
+  if(bid>0&&ltv>80)al.push(`<div class="alert alert-warn">💡 <strong>2026 års regel:</strong> Belåning över 80 % (${ltv.toFixed(0)} %) innebär att ni inte får utöka bolånet för renovering förrän under 80 %.</div>`);
+  if(bid>0)al.push(`<div class="alert alert-info">📌 <strong>Lagfart & pantbrev:</strong> Utöver köpeskillingen behövs <strong>${fmt(extra)}</strong> för lagfart, pantbrev & start.</div>`);
+  document.getElementById('upfrontAlerts').innerHTML=al.join('');
+  document.getElementById('upfrontBreakdown').innerHTML=`
+    <div class="row-item"><span>Eget kapital / kontantinsats (${dp.toFixed(1)} %)</span><strong>${fmt(cap)}</strong></div>
+    <div class="row-item"><span>Önskat bolån (${ltv.toFixed(1)} %)</span><strong>${fmt(bid-cap)}</strong></div>
+    <div class="row-item"><span>Lagfart (1,5 % + 825 kr)</span><strong>${fmt(lag)}</strong></div>
+    <div class="row-item"><span>Nya pantbrev (2 % på ${fmt(npb)}${npb>0?' + 375 kr':''})</span><strong>${fmt(pbf)}</strong></div>
+    <div class="row-item"><span>Besiktning, flytt & start</span><strong>${fmt(sf)}</strong></div>
+    <div class="row-item total"><span>Totalt eget kapital som går åt</span><span>${fmt(cap+extra)}</span></div>
+    ${r03>0?`<div class="row-item"><span>+ Planerade renoveringar 0–3 år</span><strong style="color:var(--danger-text)">${fmt(r03)}</strong></div>`:''}`;
+}
+
+function renderMonthly(bid,loan,ltv,rate,ar,si,mig,md,ma,mop,pp,extOp,mpt,maint,pop,pmt,hp,mcf,mwm,inc,ai,by,tv,borrowers,dedLimit){
+  document.getElementById('loanAlerts').innerHTML=ai>dedLimit
+    ?`<div class="alert alert-info">ℹ️ Årsräntan (${fmt(ai)}) överstiger ${fmt(dedLimit)} för ${borrowers} låntagare – överskjutande del ger 21 % ränteavdrag i stället för 30 %.</div>`:'';
+  const pct=inc>0?Math.round((mcf/inc)*100):0,kalp=inc>0?inc-mwm:null;
+  const ol=pp!==TARGET_PEOPLE&&checked('adjustDriftTo2')?`Husets driftkostnad (justerad ${pp}→2 pers${extOp>0?' + tillägg':''})`:`Husets driftkostnad${extOp>0?' (inkl. tillägg)':''}`;
+  document.getElementById('monthlyBreakdown').innerHTML=`
+    <div class="row-item"><span>Ränta (${rate.toFixed(2)} %${md>0?', brutto '+fmt(mig):''})</span><strong>${fmt(si)}/mån</strong></div>
+    <div class="row-item"><span>Ränteavdrag (${borrowers} låntagare)</span><strong style="color:var(--ok-text)">-${fmt(md)}/mån</strong></div>
+    <div class="row-item"><span>Amortering (${(ar*100).toFixed(0)} %/år, 2026 års regler)</span><strong>${fmt(ma)}/mån</strong></div>
+    <div class="row-item"><span>${ol}</span><strong>${fmt(mop)}/mån</strong></div>
+    ${hp?`<div class="row-item"><span>🏊 Pool: drift (${checked('poolHeatingInDrift')?'kemi/vatten':'el/värme/kemi'})</span><strong>${fmt(pop)}/mån</strong></div>`:''}
+    <div class="row-item"><span>Fastighetsavgift 2026 ${by>=2012?'(Nybyggt 0 kr!)':(tv?'':'(Schablontak)')}</span><strong>${fmt(mpt)}/mån</strong></div>
+    <div class="row-item total"><span>Månadskostnad (löpande utgift)</span><span>${fmt(mcf)}/mån</span></div>
+    <div class="row-item"><span>+ Underhållssparande villa</span><strong>${fmt(maint)}/mån</strong></div>
+    ${hp?`<div class="row-item"><span>+ Pool löpande underhåll</span><strong>${fmt(pmt)}/mån</strong></div>`:''}
+    <div class="row-item"><span>= Ärlig totalkostnad inkl. sparande</span><strong>${fmt(mwm)}/mån</strong></div>
+    ${kalp!==null?`<div class="row-item" style="margin-top:6px;background:#f1f5f9;padding:8px 10px;border-radius:7px;"><span>Kvar att leva på (${pct} % av lön)</span><strong style="color:${kalp>15000?'var(--ok-text)':'var(--warn-text)'}">${fmt(kalp)}/mån</strong></div>`:''}`;
+  const sr=rate+2.0,sa=loan*(sr/100),sd=sa<=dedLimit?sa*0.30:(dedLimit*0.30+(sa-dedLimit)*0.21),st=((sa-sd)/12)+ma+mop+mpt+pop;
+  document.getElementById('stressTestBox').innerHTML=bid>0?`<div class="alert alert-info" style="margin:0;">🌡️ <strong>Stresstest (+2 % till ${sr.toFixed(2)} %):</strong> Månadskostnaden blir <strong>${fmt(st)}/mån</strong> (+${fmt(st-mcf)}/mån).</div>`:'';
+}
+
+function renderRenovations(rm){
+  document.getElementById('renoList').innerHTML=state.renoItems.map((it,idx)=>{
+    const y=Number(it.year)||(it.assumedFromBuildYear?num('buildYear'):0),age=y>1800?CURRENT_YEAR-y:null,rem=age!==null?it.lifespan-age:null;
+    let sb=`<span class="badge badge-neutral">❓ År saknas</span>`;
+    if(age!==null){if(rem<=0)sb=`<span class="badge badge-danger">🚨 ${age} år (över livslängd!)</span>`;else if(rem<=8)sb=`<span class="badge badge-warn">⚠️ ${age} år (~${rem} år kvar)</span>`;else sb=`<span class="badge badge-ok">✅ ${age} år (~${rem} år kvar)</span>`;}
+    return `<div class="reno-item">
+      <div><div class="reno-title">${it.name} ${sb}</div><div class="reno-meta">${it.assumedFromBuildYear?'<em>Antar byggår.</em> ':''}${it.desc} (Livslängd ~${it.lifespan} år)</div></div>
+      <div><label style="font-size:0.72rem;color:var(--muted);display:block;">Senast gjort</label><input type="number" placeholder="${num('buildYear')||'År'}" value="${it.year}" onchange="updateRenoItem(${idx},'year',this.value)" /></div>
+      <div><label style="font-size:0.72rem;color:var(--muted);display:block;">Kostnad</label><input type="number" step="5000" value="${it.cost}" onchange="updateRenoItem(${idx},'cost',this.value)" />${rm<1?`<span class="hint">ROT: ${fmt(Math.round(it.cost*rm))}</span>`:''}</div>
+      <div><label style="font-size:0.72rem;color:var(--muted);display:block;">Planering</label><select onchange="updateRenoItem(${idx},'bucket',this.value)"><option value="none" ${it.bucket==='none'?'selected':''}>Ej aktuellt / Ok</option><option value="0-3" ${it.bucket==='0-3'?'selected':''}>🔴 Inom 0–3 år</option><option value="4-10" ${it.bucket==='4-10'?'selected':''}>🟡 Om 4–10 år</option></select></div>
+    </div>`;
+  }).join('');
+}
+
+function updateRenoItem(idx,f,v){
+  if(f==='year'){state.renoItems[idx].year=v;state.renoItems[idx].assumedFromBuildYear=!v&&num('buildYear')>1800&&state.renoItems[idx].id!=='pool';}
+  else if(f==='cost')state.renoItems[idx].cost=Number(v)||0;
+  else if(f==='bucket')state.renoItems[idx].bucket=v;
+  updateAll();
+}
+
+function renderExpert(bid,by,totOp,rawOp,pp,hp){
+  const fl=[],cl={maklare:[],visning:[],besiktning:[]},bo=num('boarea')||130,heat=val('heatingType'),en=val('energyClass'),pf=state.prospectFlags||[];
+  if(rawOp>0&&pp!==TARGET_PEOPLE)fl.push({type:'ok',title:`Driften justerad från ${pp} till 2 personer`,text:`Prospektet räknar på ${pp} boende (${fmt(rawOp)}/år). För 2 personer räknar vi med <strong>${fmt(getAdjustedOperating(rawOp,pp).adjusted)}/år</strong>.`});
+  if(state.driftParts?.missingInsurance&&num('extraAnnualOp')===0){fl.push({type:'warn',title:'Villaförsäkring saknas i prospektets driftkostnad!',text:'Lägg till ca 7 500 kr/år under "Saknad extra drift" i Flik 1.'});cl.maklare.push('Vad kostar villaförsäkring och bredband per år?');}
+  if(state.driftParts?.evExcluded)fl.push({type:'info',title:'Elbilsladdning ingår ej i driften',text:'Lägg till ca 3 600 kr/år i Flik 1 om ni har elbil.'});
+  if(state.areaDiscrepancy){fl.push({type:'warn',title:`Boarean skiljer sig (${state.areaDiscrepancy.seller} vs ${state.areaDiscrepancy.tax} kvm)`,text:`Säljaren anger ${state.areaDiscrepancy.seller} kvm men taxeringsuppgiften säger ${state.areaDiscrepancy.tax} kvm. Kolla om tillbyggnad/gästhus är inräknat.`});cl.maklare.push('Varför skiljer sig säljarens boarea från taxeringsuppgifterna? Är alla utrymmen godkända som boarea?');}
+  if(bid>0&&num('existingPantbrev')===0){fl.push({type:'warn',title:'Pantbrev saknas eller är 0 kr',text:'Saknas befintliga pantbrev tillkommer 2 % på hela ert nya lån!'});cl.maklare.push('Hur mycket befintliga pantbrev finns uttagna?');}
+  if(!en){fl.push({type:'warn',title:'Energiklass saknas',text:'Säljaren måste ha en giltig energideklaration.'});cl.maklare.push('Vilken energiklass har huset?');}
+  else if(en==='A0'){fl.push({type:'ok',title:'Ny energiklass A0 (2026)',text:'Kolla med banken om A0 ger Grönt bolån automatiskt eller om de tittar på kWh/kvm.'});cl.maklare.push('Vad är primärenergitalet (kWh/kvm/år) för Grönt bolån?');}
+  else if(['A','B'].includes(en))fl.push({type:'ok',title:`Toppenbra energiklass (${en})`,text:'Ger ofta Grönt bolån med extra ränterabatt!'});
+  else if(['E','F','G'].includes(en))fl.push({type:'danger',title:`Dålig energiklass (${en})`,text:'Räkna med höga uppvärmningskostnader på vintern.'});
+
+  if(pf.includes('solceller')){fl.push({type:'ok',title:'☀️ Solceller finns på huset',text:'Sänker elkostnaden! Kolla årsproduktion, växelriktarens ålder och om skattereduktionen ändrats.'});cl.maklare.push('Hur många kWh producerar solcellerna per år och ingår garanti på växelriktaren?');}
+  const mis=state.renoItems.filter(i=>!i.year&&['tak','dranering','badrum','stammar'].includes(i.id));
+  if(by>0&&by<1995&&mis.length>0){const n=mis.map(m=>m.name.split(' ')[0].toLowerCase()).join(', ');fl.push({type:'danger',title:`Tystnad om dyra renoveringar (${n})`,text:`Byggår ${by}, men inga årtal anges för ${n}.`});cl.maklare.push(`När gjordes följande senast: ${n}? Finns kvitton och våtrumsintyg?`);}
+  if(by>=1955&&by<=1978){fl.push({type:'warn',title:`Byggår ${by}: Kolla blåbetong, oljetank & platta`,text:'60–70-talshus kan ha radon, gammal oljetank eller uppreglade golv.'});cl.maklare.push('Finns radonmätning och finns avställd oljetank i marken?');cl.besiktning.push('Kontrollera eventuell platta på mark/uppreglade golv och blåbetong.');}
+  if(by>=1990&&by<=2007&&pf.includes('puts')){fl.push({type:'danger',title:'Varning för enstegstätad putsfasad!',text:'Hög risk för dolda fuktskador.'});cl.besiktning.push('FUKTMÄT fasaden – är det en enstegstätad putsfasad?');}
+  if(by>0&&by<1955){fl.push({type:'warn',title:`Äldre hus (${by}): Krypgrund/torpargrund & el`,text:'Gamla hus kan ha äldre stammar/el eller tilläggsisoleringar i olika etapper.'});cl.besiktning.push('Inspektera grund, syllar och vind noga efter fukt och röta.');}
+  if(heat==='direktel')fl.push({type:'danger',title:'Direktverkande el!',text:'Dyr vinteruppvärmning (~160–240 tkr att konvertera).'});
+  if(hp){fl.push({type:'info',title:'🏊 Huset har pool',text:checked('poolHeatingInDrift')?'Poolvärme ingår redan i driften – bara kemi/vatten, skötsel och liner/pumpbyte läggs på.':'Pooldrift, skötsel och liner/värmepumpsbyte är inräknade.'});cl.maklare.push('Hur gammal är poollinern och poolvärmepumpen? Har poolen läckt?');cl.visning.push('Kolla poolduken efter veck/sprickor och fråga om vinterstängning.');}
+  if(totOp>0){let bk=220;if(heat==='direktel'||heat==='pellets_olja')bk=340;else if(heat==='bergvarme'||heat==='fjarrvarme')bk=190;const est=(bo*bk)+(TARGET_PEOPLE*2800)+12000;if(totOp<est*0.72){fl.push({type:'warn',title:`Driftkostnaden verkar låg (${fmt(totOp)}/år)`,text:`För ${bo} kvm och 2 pers är ca <strong>${fmt(est)}/år</strong> normalt.`});cl.maklare.push('Vilken innetemperatur har säljaren hållit och vad ingår exakt?');}else fl.push({type:'ok',title:'Driftkostnaden (för 2 pers) ser rimlig ut',text:`${fmt(totOp)}/år ligger i linje med normal förbrukning.`});}
+  if(pf.includes('friskrivning')){fl.push({type:'danger',title:'FRISKRIVNINGSKLAUSUL / DÖDSBO!',text:'Ni kan inte kräva ersättning för dolda fel.'});cl.besiktning.push('VIKTIGT: Friskrivning finns – gör fördjupad besiktning inkl. fukt & avlopp!');}
+  if(pf.includes('tomtratt')){fl.push({type:'danger',title:'TOMTRÄTT / ARRENDE',text:'Ni äger inte marken och betalar årlig avgäld.'});cl.maklare.push('Vad är tomträttsavgälden och när omförhandlas den?');}
+  if(pf.includes('sidoarrende')){fl.push({type:'info',title:'Friköpt fastighet + sidoarrende nämns',text:'Huvudfastigheten är friköpt, men texten nämner ett arrende för extra mark. Kolla uppsägningstid och om arrendet följer med vid köpet!'});cl.maklare.push('Vad gäller för den arrenderade markbiten – följer arrendeavtalet med till köparen?');}
+  if(pf.includes('enskilt_va')){fl.push({type:'warn',title:'Enskilt vatten/avlopp',text:'Kolla kommunalt godkännande (nytt verk kostar 150 000+ kr).'});cl.maklare.push('Är enskilda avloppet godkänt av kommunen?');}
+  if(pf.includes('servitut')){fl.push({type:'info',title:'Servitut / samfällighet',text:'Kolla rättigheter och årsavgift.'});cl.maklare.push('Vilka servitut finns och vad kostar samfälligheten?');}
+  if(!pf.includes('besiktigad'))cl.maklare.push('Är huset förbesiktigat av säljaren? (Gör ändå egen besiktning!)');
+  cl.visning.push('Lukta i källare/tvättstuga efter jordig "sommarstugelukt".','Öppna elskåpet: Finns jordfelsbrytare och automatsäkringar?','Kolla fönsterkarmar och tak kring skorsten efter fuktrosor.','Kolla tomtens lutning: Lutar marken FRÅN huset?');
+  cl.besiktning.push('Fuktmäta samtliga våtrum, grund och syllar.','Inspektera vinden efter påväxt eller läckage.');
+
+  const red=fl.filter(f=>f.type==='danger').length,warn=fl.filter(f=>f.type==='warn').length;
+  document.getElementById('tabFlagBadge').textContent=red+warn;
+  document.getElementById('tabFlagBadge').className='badge '+(red>0?'badge-danger':(warn>0?'badge-warn':'badge-ok'));
+  document.getElementById('kpiFlags').textContent=red>0?`${red} röda / ${warn} gula`:(warn>0?`${warn} att kolla`:'Ser rent ut');
+  document.getElementById('kpiFlagsSub').textContent=`${cl.maklare.length+cl.visning.length} punkter i checklista`;
+  document.getElementById('expertFindings').innerHTML=fl.length?fl.map(f=>`<div class="alert alert-${f.type}"><strong>${f.title}</strong><br>${f.text}</div>`).join(''):`<div class="alert alert-info">Ladda in ett prospekt i Flik 1 eller fyll i grundfakta så analyserar Villaexperten huset!</div>`;
+  const rg=(t,its,p)=>!its.length?'':`<h3>${t}</h3>`+its.map((txt,i)=>{const k=`${p}_${i}`,c=!!state.checkedItems[k];return`<label class="check-item ${c?'done':''}"><input type="checkbox" ${c?'checked':''} onchange="toggleCheck('${k}')" /><span>${txt}</span></label>`;}).join('');
+  document.getElementById('checklistContainer').innerHTML=rg('📞 Fråga mäklaren',cl.maklare,'m')+rg('👀 Kolla på visningen',cl.visning,'v')+rg('🔎 Be besiktningsmannen granska',cl.besiktning,'b');
+}
+
+function toggleCheck(k){state.checkedItems[k]=!state.checkedItems[k];updateAll();}
+
+function buildAiPrompt(){
+  const cap=getTotalCapital(),loan=num('desiredLoan'),b=Number(val('borrowers'))||2;
+  return `Agera svensk villaexpert, ekonom och besiktningsman (svenska regler 2026, 2 personer i hushållet, ${b} låntagare).
+Hus: ${val('houseName')||'Ej angivet'} | Utgångspris: ${fmt(num('askingPrice'))} | Mitt bud: ${fmt(cap+loan)} (Eget kapital ${fmt(cap)} + Lån ${fmt(loan)})
+Byggår: ${val('buildYear')||'Okänt'} | Boarea/Biarea: ${val('boarea')}/${val('biarea')} kvm | Pool: ${checked('hasPool')?'Ja':'Nej'}
+Uppvärmning: ${val('heatingType')} | Energiklass: ${val('energyClass')||'Okänd'} | Pantbrev: ${fmt(num('existingPantbrev'))}
+Drift: ${fmt(num('annualOperating'))}/år (${val('prospectPeople')} pers) -> Justerat till 2 pers: ${fmt(getAdjustedOperating(num('annualOperating'),num('prospectPeople')||2).adjusted)}/år
+
+PROSPEKT:
+${val('prospectText').slice(0,12000)||'(Ingen text)'}
+
+UPPGIFT (kortfattat på svenska med rubriker):
+1. Röda flaggor, dolda risker & det som INTE sägs.
+2. Rimlighetskoll av drift & energiklass.
+3. Kommande renoveringar närmaste 5–10 åren med priser.
+4. 5 skarpa frågor till mäklaren/besiktningsmannen.`;
+}
+
+function copyAiPrompt(){navigator.clipboard.writeText(buildAiPrompt()).then(()=>showToast('AI-underlag kopierat! Klistra in i chatten.')).catch(()=>alert('Kunde inte kopiera automatiskt.'));}
+function formatSimpleMarkdown(md){return md.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/^### (.*$)/gim,'<h4>$1</h4>').replace(/^## (.*$)/gim,'<h4>$1</h4>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/^\* (.*$)/gim,'<li>$1</li>').replace(/^- (.*$)/gim,'<li>$1</li>').replace(/(<li>.*<\/li>\n?)+/g,m=>`<ul>${m}</ul>`).replace(/\n\n/g,'<br><br>').replace(/\n/g,'<br>');}
+
+async function runDirectAiAnalysis(){
+  let key=getSavedApiKey();
+  const typed=val('geminiKeyInput').trim();
+  if(!key&&typed){localStorage.setItem('villaexpert_gemini_key',typed);document.getElementById('geminiKeyInput').value='';renderApiKeyUi();key=typed;}
+  const box=document.getElementById('aiResultBox');
+  if(!key){box.innerHTML=`<div class="alert alert-warn" style="margin-top:8px;">Klistra in din gratis Google Gemini API-nyckel i rutan ovan och spara (skapas på <a href="https://aistudio.google.com" target="_blank">aistudio.google.com</a>), eller använd "Kopiera underlag till chatt".</div>`;return;}
+  const btn=document.getElementById('runAiBtn');btn.disabled=true;btn.textContent='⏳ Analyserar med AI...';
+  box.innerHTML=`<div class="alert alert-info" style="margin-top:8px;">Skickar prospektet till Google Gemini AI...</div>`;
+  let ans='',err='';
+  for(const m of ['gemini-3.8-flash','gemini-3.5-flash-lite']){
+    try{
+      const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:buildAiPrompt()}]}]})});
+      const d=await r.json();
+      if(r.ok&&d?.candidates?.[0]?.content?.parts?.[0]?.text){ans=d.candidates[0].content.parts[0].text;break;}
+      err=d?.error?.message||('HTTP '+r.status);
+    }catch(e){err=e.message;}
+  }
+  btn.disabled=false;btn.textContent='🤖 Kör AI-djupanalys direkt';
+  box.innerHTML=ans?`<div class="ai-output">${formatSimpleMarkdown(ans)}</div>`:`<div class="alert alert-danger" style="margin-top:8px;">Kunde inte hämta AI-svar (${err}).</div>`;
+  if(ans)showToast('AI-djupanalys klar!');
+}
+
+const getSavedHouses=()=>{try{return JSON.parse(localStorage.getItem('villaexpert_saved_2026_v10')||'[]');}catch{return[];}};
+function saveCurrentHouse(){
+  const name=val('houseName').trim()||'Namnlöst hus ('+new Date().toLocaleDateString('sv-SE')+')';
+  const bid=getTotalCapital()+num('desiredLoan'),rm=checked('useRot')?0.85:1;
+  let r03=0;state.renoItems.forEach(i=>{if(i.bucket==='0-3')r03+=Math.round(i.cost*rm);});
+  const obj={
+    id:state.id||('h_'+Date.now()),name,
+    fields:{prospectText:val('prospectText'),houseName:name,askingPrice:val('askingPrice'),buildYear:val('buildYear'),boarea:val('boarea'),biarea:val('biarea'),taxValue:val('taxValue'),existingPantbrev:val('existingPantbrev'),annualOperating:val('annualOperating'),prospectPeople:val('prospectPeople'),extraAnnualOp:val('extraAnnualOp'),heatingType:val('heatingType'),energyClass:val('energyClass'),hasPool:checked('hasPool'),poolHeatingInDrift:checked('poolHeatingInDrift'),currSale:val('currSale'),currLoan:val('currLoan'),existingSavings:val('existingSavings'),futureSavings:val('futureSavings'),desiredLoan:val('desiredLoan'),startFees:val('startFees'),interestRate:val('interestRate'),borrowers:val('borrowers'),netIncome:val('netIncome'),monthlyMaint:val('monthlyMaint'),poolOpMonthly:val('poolOpMonthly'),poolMaintMonthly:val('poolMaintMonthly'),adjustDriftTo2:checked('adjustDriftTo2'),houseRating:val('houseRating'),userNotes:val('userNotes')},
+    summary:{bid,r03,monthly:document.getElementById('kpiMonthly').textContent,truePrice:document.getElementById('kpiTruePrice').textContent,flags:document.getElementById('kpiFlags').textContent,rating:val('houseRating')},
+    state:JSON.parse(JSON.stringify(state))
+  };
+  const list=getSavedHouses(),idx=list.findIndex(x=>x.id===obj.id);
+  if(idx>=0)list[idx]=obj;else list.unshift(obj);
+  localStorage.setItem('villaexpert_saved_2026_v10',JSON.stringify(list));state.id=obj.id;updateSavedCount();showToast('Sparade "'+name+'"!');
+}
+function updateSavedCount(){document.getElementById('savedCount').textContent=getSavedHouses().length;}
+function renderSavedHouses(){
+  const list=getSavedHouses(),box=document.getElementById('savedHousesContainer');
+  if(!list.length){box.innerHTML=`<div class="alert alert-info">Inga sparade hus ännu. Tryck på <strong>"💾 Spara hus"</strong> högst upp!</div>`;return;}
+  box.innerHTML=`<div class="compare-table-wrap"><table><thead><tr><th>Hus / Adress</th><th>Betyg</th><th>Ditt bud</th><th>0–3 års renovering</th><th>Verkligt pris</th><th>Månadskostnad</th><th>Flaggor</th><th>Åtgärd</th></tr></thead><tbody>${list.map(h=>`<tr><td><strong>${h.name}</strong><br><span class="hint">${h.fields.boarea||'?'} kvm • Byggår ${h.fields.buildYear||'?'}${h.fields.hasPool?' • 🏊 Pool':''}</span></td><td>${h.summary.rating>0?'⭐'.repeat(Number(h.summary.rating)):'–'}</td><td>${fmt(h.summary.bid)}</td><td>${fmt(h.summary.r03)}</td><td><strong>${h.summary.truePrice}</strong></td><td><strong>${h.summary.monthly}</strong></td><td>${h.summary.flags}</td><td style="white-space:nowrap;"><button class="btn btn-sm btn-primary" onclick="loadSavedHouse('${h.id}')">Öppna</button> <button class="btn btn-sm btn-outline" onclick="deleteSavedHouse('${h.id}')">🗑️</button></td></tr>`).join('')}</tbody></table></div>`;
+}
+function loadSavedHouse(id){
+  const h=getSavedHouses().find(x=>x.id===id);if(!h)return;
+  Object.entries(h.fields).forEach(([k,v])=>{const el=document.getElementById(k);if(!el)return;if(el.type==='checkbox')el.checked=!!v;else el.value=v;});
+  state=h.state;state.id=h.id;savePersonalFinances();updateAll();switchTab('tab-calc',document.querySelectorAll('.tab-btn')[1]);showToast('Laddade "'+h.name+'"');
+}
+function deleteSavedHouse(id){localStorage.setItem('villaexpert_saved_2026_v10',JSON.stringify(getSavedHouses().filter(x=>x.id!==id)));updateSavedCount();renderSavedHouses();}
+function resetHouse(){clearHouseOnly(false);initRenoItems(0,{});updateAll();showToast('Hus rensat – dina egna ekonomisiffror ligger kvar!');}
+
+function loadSampleHouse(){
+  clearHouseOnly(false);
+  if(getTotalCapital()===0&&num('desiredLoan')===0){
+    document.getElementById('currSale').value='3200000';document.getElementById('currLoan').value='2100000';
+    document.getElementById('existingSavings').value='250000';document.getElementById('futureSavings').value='100000';
+    document.getElementById('desiredLoan').value='3350000';savePersonalFinances();
+  }
+  document.getElementById('prospectText').value=`Tallstigen 12, Solbacka
+Utgångspris: 4 650 000 kr
+Boarea: 138 kvm, Biarea: 48 kvm
+Byggår: 1974
+Taxeringsvärde: 3 250 000 kr
+Upplåtelseform: Friköpt
+Pantbrev
+Det finns 3 st pantbrev uttagna om sammanlagt 5 055 000 kr
+
+Driftskostnad (per år)
+Personer i hushållet
+4
+Värme
+31 250 kr
+Renhållning
+3 000 kr
+Vatten/Avlopp
+13 976 kr
+Summa
+48 226 kr
+I uppvärmning ingår hushållsel, uppvärmning av pool men inte laddning av elbilar.
+
+Energideklaration
+Utförd
+Ja
+Energiklass
+A0
+
+Välkommen till denna trevliga 70-talsvilla med källare och härlig pool i trädgården! Huset säljs av dödsbo med friskrivningsklausul.
+Uppvärmning via luft/vatten-värmepump från 2018. Köket renoverades 2016 och nya 3-glasfönster sattes in 2014. Poolen anlades 2012.`;
+  parseProspectText();
+}
+
+renderApiKeyUi();
+loadPersonalFinances();
+initRenoItems(0,{});
+updateSavedCount();
+updateAll();
+
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
